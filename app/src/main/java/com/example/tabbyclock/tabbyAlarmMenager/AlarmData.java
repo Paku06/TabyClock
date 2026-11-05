@@ -12,4 +12,10 @@ public class AlarmData {
         this.minute = minute;
         this.enabled = enabled;
     }
+
+    public AlarmData(int hour,int minute,boolean enabled){
+        this.enabled = enabled;
+        this.hour = hour;
+        this.minute = minute;
+    }
 }

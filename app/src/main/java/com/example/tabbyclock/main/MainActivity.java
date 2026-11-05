@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.tabbyclock.Windows.addNewAlarmWindow;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.Calendar;
@@ -45,57 +46,14 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void initAddAlarmButtons(){
+    private void initAddAlarmButtons() {
         FloatingActionButton addAlarmButton = findViewById(R.id.addAlarmButton);
 
         addAlarmButton.setContentDescription("Otwórz okno");
 
         addAlarmButton.setOnClickListener(v -> {
-            openAddAlarmWindow();
+            addNewAlarmWindow.openAddAlarmWindow(this);
         });
-    }
-
-    private void openAddAlarmWindow(){
-        View view = getLayoutInflater()
-                .inflate(R.layout.add_alarm_window, null);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(view)
-                .create();
-
-        NumberPicker hourPicker = view.findViewById(R.id.hourPicker);
-        NumberPicker minutePicker = view.findViewById(R.id.minutePicker);
-
-        hourPicker.setMinValue(0);
-        hourPicker.setMaxValue(23);
-        hourPicker.setFormatter(value -> String.format("%02d", value));
-
-        minutePicker.setMinValue(0);
-        minutePicker.setMaxValue(59);
-        minutePicker.setFormatter(value -> String.format("%02d", value));
-
-        Calendar calendar = Calendar.getInstance();
-
-        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
-        int currentMinute = calendar.get(Calendar.MINUTE);
-
-        hourPicker.setValue(currentHour);
-        minutePicker.setValue(currentMinute);
-
-        Button acceptAlarmNewButton = view.findViewById(R.id.acceptNewAlarm);
-
-        acceptAlarmNewButton.setOnClickListener(v -> {
-            int hour = hourPicker.getValue();
-            int minute = minutePicker.getValue();
-            AlarmData alarm = new AlarmData(alarmList.getNewID(),hour,minute,true);
-
-            alarmList.addNewAlarm(alarm);
-            addNewAlarmToContainer(alarm);
-
-            dialog.dismiss();
-        });
-
-        dialog.show();
     }
 
     private void addNewAlarmToContainer(AlarmData alarm) {
