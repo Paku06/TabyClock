@@ -1,4 +1,4 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
 import android.app.Activity;
 import android.content.Intent;

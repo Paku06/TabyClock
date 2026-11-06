@@ -1,4 +1,4 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
@@ -11,27 +11,67 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
+import com.example.tabbyclock.AlarmStorage;
+import com.example.tabbyclock.main.MainActivity;
+import com.example.tabbyclock.time.Time;
+
+import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Iterator;
 
-public class AlarmList implements Iterable<AlarmData>{
-    private ArrayList<AlarmData> alarmList;
-    private Context context;
-    AlarmList(Context context){
+public class AlarmList implements Iterable<Alarm>, Serializable {
+    private ArrayList<Alarm> alarmList;
+    private MainActivity context;
+    private ArrayList<Integer> idList;
+    public AlarmList(MainActivity context){
         alarmList = AlarmStorage.loadAlarms(context);
+        idList = AlarmStorage.loadIdList(context);
+
         this.context = context;
     }
 
-    public AlarmData get(int index){
+    public void alarmActive(int id){
+        for (Alarm alarm : alarmList) {
+            for (AlarmData data : alarm.getList()) {
+                if (data.id == id) {
+                    if(alarm.isSingle()){
+                        alarm.setEnabled(false);
+                        removeId(id);
+                        alarm.getList().remove(0);
+                    }
+
+                    alarmListchange();
+                    return;
+                }
+            }
+        }
+    }
+    public Alarm get(int index){
         return alarmList.get(index);
     }
-    public void setAlarm(AlarmData alarm) {
-        if(isIdAllowed(alarm.id)){
-            return;
-        }
-        alarm.enabled = true;
 
+
+
+    public void setAlarm(Alarm alarm){
+        if(alarm.isEnabled()){
+            return ;
+        }
+
+        alarm.setEnabled(true);
+
+        if(alarm.isSingle() && alarm.getNextAlarm() == 0){
+            alarm.addRepetition(alarm.getHour(), alarm.getMinute(), getNewID());
+        }
+
+        for(AlarmData data: alarm.getList()){
+
+            setAlarm(data.id,data.timeInMillis);
+
+        }
+
+        alarmListchange();
+    }
+    private void setAlarm(int id,long timeInMillis) {
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
@@ -66,51 +106,50 @@ public class AlarmList implements Iterable<AlarmData>{
             return;
         }
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, alarm.hour);
-        calendar.set(Calendar.MINUTE, alarm.minute);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-
-        // Jeśli wybrana godzina już minęła, ustaw alarm na jutro.
-        if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1);
-        }
-
         Intent intent = new Intent(context, AlarmReceiver.class);
+        intent.putExtra("alarmId", id);
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
-                alarm.id,
+                id,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT
                         | PendingIntent.FLAG_IMMUTABLE
         );
 
+
         alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                calendar.getTimeInMillis(),
+                timeInMillis,
                 pendingIntent
         );
+
 
         Toast.makeText(
                 context,
                 String.format(
                         java.util.Locale.getDefault(),
                         "Budzik ustawiony na %02d:%02d",
-                        alarm.hour,
-                        alarm.minute
+                        Time.getHour(timeInMillis),
+                        Time.getMinute(timeInMillis)
                 ),
                 Toast.LENGTH_LONG
         ).show();
-        alarmListchange();
+
+
     }
-    public void unSetAlarm(AlarmData alarm) {
-        if (alarm == null || isIdAllowed(alarm.id)) {
+
+    public void unSetAlarm(Alarm alarm){
+        if(!alarm.isEnabled()){
             return;
         }
-        alarm.enabled = false;
 
+        alarm.setEnabled(false);
+        for(AlarmData data:alarm.getList()){
+            unSetAlarm(data.id);
+        }
+    }
+    private void unSetAlarm(int id) {
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
@@ -118,7 +157,7 @@ public class AlarmList implements Iterable<AlarmData>{
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
-                alarm.id,
+                id,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
@@ -132,54 +171,72 @@ public class AlarmList implements Iterable<AlarmData>{
     }
 
     private boolean isIdAllowed(int id){
-        for(AlarmData alarm:alarmList){
-            if(id == alarm.id){
+        for(int alarmId: idList){
+            if(id == alarmId){
                 return false;
             }
         }
         return true;
     }
-    public boolean addNewAlarm(AlarmData alarm) {
-        Log.d("TabbyClock_coment", String.format("0length: %d",alarmList.size()));
-        if(!isIdAllowed(alarm.id)){
-            return false;
-        }
+    public void addNewSingleAlarm(int hour, int minute) {
+        Alarm alarm = new Alarm(false,true);
 
+        alarm.addRepetition(hour,minute,getNewID());
         alarmList.add(alarm);
+
         setAlarm(alarm);
-        Log.d("TabbyClock_coment", String.format("length: %d",alarmList.size()));
-        alarmListchange();
-        return true;
+
+        context.addNewAlarmToContainer(alarm);
     }
 
-    public boolean removeAlarm(AlarmData alarm){
-        if(isIdAllowed(alarm.id)){
-            return false;
-        }
+    public void addNewWeeklyAlarm(ArrayList<Integer> dayList){
 
+    }
+
+    public void removeAlarm(Alarm alarm){
         unSetAlarm(alarm);
+
         alarmList.remove(alarm);
+        for(AlarmData data: alarm.getList()){
+            removeId(data.id);
+        }
 
         alarmListchange();
-        return true;
     }
 
-    public int getNewID() {
-        boolean isEnd = true;
-        int id = 0;
-        while(isEnd){
-            id++;
-            isEnd = !isIdAllowed(id);
+    private void removeId(int id){
+        int index = -1;
+        for(int i=0;i<idList.size() && index == -1;i++){
+            if(id == idList.get(i)){
+                index = i;
+            }
         }
+        if(index != -1){
+            idList.remove(index);
+        }
+    }
+
+    private int getNewID() {
+        boolean isEnd = false;
+        int id = 0;
+
+        while(!isEnd){
+            id++;
+            isEnd = isIdAllowed(id);
+        }
+
+        idList.add(id);
+
         return id;
     }
 
     private void alarmListchange(){
         AlarmStorage.saveAlarms(context, alarmList);
+        AlarmStorage.saveIdList(context,idList);
     }
     @NonNull
     @Override
-    public Iterator<AlarmData> iterator() {
+    public Iterator<Alarm> iterator() {
         return alarmList.iterator();
     }
 }

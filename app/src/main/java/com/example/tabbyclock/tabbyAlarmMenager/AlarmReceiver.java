@@ -1,9 +1,11 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+
+import com.example.tabbyclock.main.MainActivity;
 
 public class AlarmReceiver extends BroadcastReceiver {
 
@@ -12,10 +14,10 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         Intent serviceIntent = new Intent(context, AlarmService.class);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(serviceIntent);
-        } else {
-            context.startService(serviceIntent);
-        }
+        int alarmId = intent.getIntExtra("alarmId", -1);
+
+        MainActivity.alarmList.alarmActive(alarmId);
+
+        context.startForegroundService(serviceIntent);
     }
 }

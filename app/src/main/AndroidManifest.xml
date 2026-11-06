@@ -19,7 +19,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TabbyClock">
         <activity
-            android:name=".MainActivity"
+            android:name=".main.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -29,15 +29,15 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".AlarmActivity"
+            android:name=".tabbyAlarmMenager.AlarmActivity"
             android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
         <receiver
-            android:name=".AlarmReceiver"
+            android:name=".tabbyAlarmMenager.AlarmReceiver"
             android:exported="false" />
         <service
-            android:name=".AlarmService"
+            android:name=".tabbyAlarmMenager.AlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
     </application>

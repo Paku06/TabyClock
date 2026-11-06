@@ -1,21 +1,21 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
-public class AlarmData {
+import android.os.Parcel;
+import android.os.Parcelable;
+import android.util.Pair;
+
+import androidx.annotation.NonNull;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Calendar;
+
+public class AlarmData implements Serializable{
     public int id;
-    public int hour;
-    public int minute;
-    public boolean enabled;
+    public long timeInMillis;
 
-    public AlarmData(int id, int hour, int minute, boolean enabled) {
+    public AlarmData(int id,long timeInMillis){
         this.id = id;
-        this.hour = hour;
-        this.minute = minute;
-        this.enabled = enabled;
-    }
-
-    public AlarmData(int hour,int minute,boolean enabled){
-        this.enabled = enabled;
-        this.hour = hour;
-        this.minute = minute;
+        this.timeInMillis = timeInMillis;
     }
 }

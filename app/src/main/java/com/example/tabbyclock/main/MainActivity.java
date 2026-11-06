@@ -1,16 +1,11 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.main;
 
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.NumberPicker;
-import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.TimePicker;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,13 +14,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.tabbyclock.tabbyAlarmMenager.AlarmData;
+import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
+import com.example.tabbyclock.R;
 import com.example.tabbyclock.Windows.addNewAlarmWindow;
+import com.example.tabbyclock.time.Time;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-import java.util.Calendar;
+import com.example.tabbyclock.tabbyAlarmMenager.*;
 
 public class MainActivity extends AppCompatActivity {
-    private AlarmList alarmList;
+    static public AlarmList alarmList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
 
         initAddAlarmButtons();
         alarmList = new AlarmList(this);
-        for(AlarmData alarm: alarmList){
+        for(Alarm alarm: alarmList){
             addNewAlarmToContainer(alarm);
         }
 
@@ -52,11 +51,12 @@ public class MainActivity extends AppCompatActivity {
         addAlarmButton.setContentDescription("Otwórz okno");
 
         addAlarmButton.setOnClickListener(v -> {
-            addNewAlarmWindow.openAddAlarmWindow(this);
+            addNewAlarmWindow.initAddAlarmWindow(this);
         });
     }
 
-    private void addNewAlarmToContainer(AlarmData alarm) {
+    public void addNewAlarmToContainer(Alarm alarm) {
+
         LinearLayout alarmContainer = findViewById(R.id.alarmContainer);
 
         if (alarmContainer == null) {
@@ -70,17 +70,27 @@ public class MainActivity extends AppCompatActivity {
         TextView alarmTime = alarmView.findViewById(R.id.alarmTime);
         TextView alarmDescription = alarmView.findViewById(R.id.alarmDescription);
 
-        String time = String.format("%02d:%02d", alarm.hour, alarm.minute);
+        int hour;
+        int minute;
+
+        if(alarm.isSingle()){
+            hour = alarm.getHour();
+            minute = alarm.getMinute();
+        }
+        else{
+            hour = alarm.getNextAlarmId();
+            minute = alarm.getNextAlarmId();
+        }
+
+        String time = String.format("%02d:%02d", hour, minute);
 
         alarmTime.setText(time);
-        alarmDescription.setText(String.format("Alarm_%d",alarm.id));
+        alarmDescription.setText(String.format("Alarm_%d",alarm.getNextAlarmId()));
 
         Switch alarmSwitch = alarmView.findViewById(R.id.alarmSwitch);
-        alarmSwitch.setChecked(alarm.enabled);
+        alarmSwitch.setChecked(alarm.isEnabled());
         alarmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            alarm.enabled = isChecked;
-
-            if (isChecked) {
+            if (alarm.isEnabled()) {
                 alarmList.setAlarm(alarm);
             } else {
                 alarmList.unSetAlarm(alarm);
@@ -95,5 +105,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         alarmContainer.addView(alarmView);
+    }
+
+    static public AlarmList getAlarmList(){
+        return  alarmList;
     }
 }

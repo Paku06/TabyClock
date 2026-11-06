@@ -1,4 +1,4 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
