@@ -36,17 +36,8 @@ public class AlarmItem extends LinearLayout {
         TextView alarmTime = findViewById(R.id.alarmTime);
         TextView alarmDescription = findViewById(R.id.alarmDescription);
 
-        int hour;
-        int minute;
-
-        if(alarm.isSingle()){
-            hour = alarm.getHour();
-            minute = alarm.getMinute();
-        }
-        else{
-            hour = alarm.getNextAlarmHour();
-            minute = alarm.getNextAlarmMinute();
-        }
+        int hour = alarm.getHour();
+        int minute = alarm.getMinute();
 
         String time = String.format("%02d:%02d", hour, minute);
 

@@ -1,25 +1,49 @@
-package com.example.tabbyclock;
+package com.example.tabbyclock.tabbyAlarmMenager;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.example.tabbyclock.tabbyAlarmMenager.Alarm;
-import com.example.tabbyclock.tabbyAlarmMenager.AlarmData;
+import com.example.tabbyclock.main.MainActivity;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
 
 public class AlarmStorage {
-
     private static final String PREFS_NAME = "TabbyClockPrefs";
     private static final String ID_LIST_KEY = "idList";
     private static final String ALARMS_KEY = "alarms";
 
-    public static void saveAlarms(Context context, ArrayList<Alarm> alarms) {
+    private static JSONArray makeAlarmDataArray(ArrayList<AlarmData> dataList) throws JSONException{
+        JSONArray dataArray = new JSONArray();
 
-        SharedPreferences prefs = context.getSharedPreferences(
+        for (AlarmData data : dataList) {
+
+            JSONObject dataObject = new JSONObject();
+
+            dataObject.put("id", data.id);
+            dataObject.put("timeInMillis", data.timeInMillis);
+
+            dataArray.put(dataObject);
+        }
+
+        return dataArray;
+    }
+
+    private static JSONArray makeIntegerArray(ArrayList<Integer> arrayList){
+        JSONArray jsonArray = new JSONArray();
+
+        for (Integer day : arrayList) {
+            jsonArray.put(day);
+        }
+
+        return jsonArray;
+    }
+    public static void saveAlarms(ArrayList<Alarm> alarms) {
+
+        SharedPreferences prefs = MainActivity.mainActivity.getSharedPreferences(
                 PREFS_NAME,
                 Context.MODE_PRIVATE
         );
@@ -31,26 +55,17 @@ public class AlarmStorage {
 
                 JSONObject alarmObject = new JSONObject();
 
-                alarmObject.put("regularity", alarm.isRegularity());
-                alarmObject.put("single", alarm.isSingle());
                 alarmObject.put("enabled", alarm.isEnabled());
                 alarmObject.put("hour",alarm.getHour());
                 alarmObject.put("minute",alarm.getMinute());
-                alarmObject.put("weekly",alarm.isWeekly());
+                alarmObject.put("type", alarm.getType());
 
-                JSONArray dataArray = new JSONArray();
+                alarmObject.put("repetitionlist", makeAlarmDataArray(alarm.getRepetitionList()));
 
-                for (AlarmData data : alarm.getList()) {
-
-                    JSONObject dataObject = new JSONObject();
-
-                    dataObject.put("id", data.id);
-                    dataObject.put("timeInMillis", data.timeInMillis);
-
-                    dataArray.put(dataObject);
+                if(alarm instanceof WeeklyAlarm){
+                    WeeklyAlarm weeklyAlarm = (WeeklyAlarm)alarm;
+                    alarmObject.put("dayList",makeIntegerArray(weeklyAlarm.getDayList()));
                 }
-
-                alarmObject.put("list", dataArray);
 
                 alarmsArray.put(alarmObject);
             }
@@ -64,10 +79,34 @@ public class AlarmStorage {
         }
     }
 
+    private static ArrayList<Integer> getIntegerList(JSONArray jsonArray) throws JSONException {
+        ArrayList<Integer> integerList =  new ArrayList<>();
 
-    public static ArrayList<Alarm> loadAlarms(Context context) {
+        for (int i = 0; i < jsonArray.length(); i++) {
+            integerList.add(jsonArray.getInt(i));
+        }
 
-        SharedPreferences prefs = context.getSharedPreferences(
+        return integerList;
+    }
+    private static ArrayList<AlarmData> getDataList(JSONArray jsonArray) throws JSONException {
+        ArrayList<AlarmData> dataList = new ArrayList<>();
+
+        for (int j = 0; j < jsonArray.length(); j++) {
+            JSONObject dataObject = jsonArray.getJSONObject(j);
+
+            int id = dataObject.getInt("id");
+            long timeInMillis = dataObject.getLong("timeInMillis");
+
+            AlarmData data = new AlarmData(id, timeInMillis);
+
+            dataList.add(data);
+        }
+
+        return dataList;
+    }
+    public static ArrayList<Alarm> loadAlarms() {
+
+        SharedPreferences prefs = MainActivity.mainActivity.getSharedPreferences(
                 PREFS_NAME,
                 Context.MODE_PRIVATE
         );
@@ -83,30 +122,23 @@ public class AlarmStorage {
 
                 JSONObject alarmObject = alarmsArray.getJSONObject(i);
 
-                Alarm alarm = new Alarm(
-                        alarmObject.getBoolean("regularity"),
-                        alarmObject.getBoolean("single"),
-                        alarmObject.getBoolean("enabled"),
-                        alarmObject.getInt("hour"),
-                        alarmObject.getInt("minute"),
-                        alarmObject.getBoolean("weekly")
-                );
+                int hour = alarmObject.getInt("hour");
+                int minute = alarmObject.getInt("minute");
+                boolean enabled = alarmObject.getBoolean("enabled");
+                ArrayList<AlarmData> repetitionlist = new ArrayList<>();
 
-                JSONArray dataArray = alarmObject.getJSONArray("list");
+                ArrayList<AlarmData> repetitionList = getDataList(alarmObject.getJSONArray("repetitionlist"));
 
-                for (int j = 0; j < dataArray.length(); j++) {
+                String type = alarmObject.getString("type");
+                if(type.equals("Single")){
+                    alarms.add(new SingleAlarm(repetitionlist,hour,minute,enabled));
+                }
+                else if(type.equals("Weekly")){
+                    ArrayList<Integer> dayList = getIntegerList(alarmObject.getJSONArray("dayList"));
 
-                    JSONObject dataObject = dataArray.getJSONObject(j);
-
-                    int id = dataObject.getInt("id");
-                    long timeInMillis = dataObject.getLong("timeInMillis");
-
-                    AlarmData data = new AlarmData(id, timeInMillis);
-
-                    alarm.getList().add(data);
+                    alarms.add(new WeeklyAlarm(repetitionList,hour,minute,enabled,dayList));
                 }
 
-                alarms.add(alarm);
             }
 
         } catch (Exception e) {
@@ -117,9 +149,9 @@ public class AlarmStorage {
     }
 
 
-    public static void clearAlarms(Context context) {
+    public static void clearAlarms() {
 
-        SharedPreferences prefs = context.getSharedPreferences(
+        SharedPreferences prefs = MainActivity.mainActivity.getSharedPreferences(
                 PREFS_NAME,
                 Context.MODE_PRIVATE
         );
@@ -129,8 +161,8 @@ public class AlarmStorage {
                 .apply();
     }
 
-    public static void saveIdList(Context context, ArrayList<Integer> idList) {
-        SharedPreferences prefs = context.getSharedPreferences(
+    public static void saveIdList(ArrayList<Integer> idList) {
+        SharedPreferences prefs = MainActivity.mainActivity.getSharedPreferences(
                 PREFS_NAME, Context.MODE_PRIVATE
         );
 
@@ -146,8 +178,8 @@ public class AlarmStorage {
                 .apply();
     }
 
-    public static ArrayList<Integer> loadIdList(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(
+    public static ArrayList<Integer> loadIdList() {
+        SharedPreferences prefs = MainActivity.mainActivity.getSharedPreferences(
                 PREFS_NAME, Context.MODE_PRIVATE
         );
 

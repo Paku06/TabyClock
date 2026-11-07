@@ -1,60 +1,39 @@
 package com.example.tabbyclock.tabbyAlarmMenager;
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
-import android.content.Context;
-import android.content.Intent;
 import android.os.Build;
-import android.provider.Settings;
-import android.widget.Toast;
 
 import com.example.tabbyclock.Windows.AlarmItem;
 import com.example.tabbyclock.time.Time;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Calendar;
 
-public class Alarm implements Serializable {
-    private ArrayList<AlarmData> list;
-    private boolean regularity;
-    private boolean single;
+public abstract class Alarm implements Serializable {
+    protected ArrayList<AlarmData> repetitionList;
+    protected int hour;
+    protected int minute;
     private boolean enabled;
-    private boolean weekly;
-    private int hour;
-    private int minute;
     private AlarmItem gui;
-    public Alarm(){
-        list = new ArrayList<>();
-    }
 
-    public Alarm(boolean regularity, boolean single, boolean enabled, int hour, int minute, boolean weekly) {
-        this.list = new ArrayList<>();
-        this.regularity = regularity;
-        this.single = single;
+    public Alarm(ArrayList<AlarmData> repetitionList,int hour,int minute,boolean enabled){
+        this.repetitionList = repetitionList;
+        this.hour = hour;
+        this.minute = minute;
         this.enabled = enabled;
+    }
+    public Alarm(int hour, int minute) {
+        this.repetitionList = new ArrayList<>();
         this.hour = hour;
         this.minute = minute;
-        this.weekly = weekly;
-    }
-    public Alarm(boolean regularity,boolean single, boolean weekly){
-        list = new ArrayList<>();
-        this.regularity = regularity;
-        this.single = single;
         this.enabled = false;
-        this.weekly = weekly;
     }
 
-    public void addRepetition(int dayOfWeek,int hour,int minute, int id){
-        this.hour = hour;
-        this.minute = minute;
-
-        list.add(new AlarmData(id,Time.getNextAlarm(dayOfWeek,hour,minute)));
-    }
+    public abstract void addRepetitions();
+    public abstract void active(AlarmData alarmData);
 
     public long getNextAlarm(){
-        if(!list.isEmpty()){
-            return list.get(0).timeInMillis;
+        if(!repetitionList.isEmpty()){
+            return repetitionList.get(0).timeInMillis;
         }
         return 0;
     }
@@ -67,19 +46,12 @@ public class Alarm implements Serializable {
     }
 
     public int getNextAlarmId(){
-        if(!list.isEmpty()){
+        if(!repetitionList.isEmpty()){
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                return list.getFirst().id;
+                return repetitionList.getFirst().id;
             }
         }
         return 0;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-    public void setRegularity(boolean regularity) {
-        this.regularity = regularity;
     }
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
@@ -87,17 +59,8 @@ public class Alarm implements Serializable {
             gui.setAlarmSwitch();
         }
     }
-    public void setSingle(boolean singleUse) {
-        this.single = singleUse;
-    }
-    public boolean isRegularity() {
-        return regularity;
-    }
-    public boolean isSingle() {
-        return single;
-    }
-    public ArrayList<AlarmData> getList() {
-        return list;
+    public ArrayList<AlarmData> getRepetitionList() {
+        return repetitionList;
     }
     public int getMinute() {
         return minute;
@@ -117,12 +80,17 @@ public class Alarm implements Serializable {
     public AlarmItem getGui(){
         return gui;
     }
-
-    public boolean isWeekly() {
-        return weekly;
+    public boolean isEnabled() {
+        return enabled;
     }
 
-    public void setWeekly(boolean weekly) {
-        this.weekly = weekly;
+    public abstract String getType();
+
+    public void clear(){
+        for(AlarmData data: repetitionList){
+            IdMenager.removeId(data.id);
+        }
+
+        repetitionList.clear();
     }
 }

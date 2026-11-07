@@ -55,7 +55,7 @@ public class Time {
         calendar.set(Calendar.MILLISECOND, 0);
 
         if(dayOfWeek >= 0) {
-            calendar.add(Calendar.DAY_OF_YEAR, dayOfWeek - currentDay());
+            calendar.add(Calendar.DAY_OF_YEAR, dayOfWeek - currentDayOfWeek());
         }
 
         if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
@@ -70,7 +70,7 @@ public class Time {
         return  calendar.getTimeInMillis();
     }
 
-    static public int currentDay(){
+    static public int currentDayOfWeek(){
         Calendar calendar = Calendar.getInstance();
         return (calendar.get(Calendar.DAY_OF_WEEK)+DAY_SHIFT)%DAYS_IN_WEEK;
     }

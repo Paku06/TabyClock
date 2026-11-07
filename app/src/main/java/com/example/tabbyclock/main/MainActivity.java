@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
         alarmContainer = findViewById(R.id.alarmContainer);
 
         initAddAlarmButtons();
-        alarmList = new AlarmList(this);
+        alarmList = new AlarmList();
         for(Alarm alarm: alarmList){
             addNewAlarmToContainer(alarm);
         }
@@ -60,17 +60,16 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    public AlarmItem addNewAlarmToContainer(Alarm alarm) {
+    public void addNewAlarmToContainer(Alarm alarm) {
         if (alarmContainer == null) {
             Toast.makeText(this, "Nie znaleziono alarmContainer", Toast.LENGTH_LONG).show();
-            return null;
         }
 
         AlarmItem alarmItem = new AlarmItem(this, alarm);
 
         alarmContainer.addView(alarmItem);
 
-        return alarmItem;
+        alarm.setGui(alarmItem);
     }
 
     public AlarmList getAlarmList(){
