@@ -14,23 +14,28 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.tabbyclock.tabbyAlarmMenager.AlarmData;
+import com.example.tabbyclock.Windows.AlarmItem;
 import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
 import com.example.tabbyclock.R;
-import com.example.tabbyclock.Windows.addNewAlarmWindow;
-import com.example.tabbyclock.time.Time;
+import com.example.tabbyclock.Windows.AddNewAlarmWindow;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import com.example.tabbyclock.tabbyAlarmMenager.*;
 
 public class MainActivity extends AppCompatActivity {
-    static public AlarmList alarmList;
+    private AlarmList alarmList;
+    private LinearLayout alarmContainer;
+    public static MainActivity mainActivity;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        mainActivity = this;
+
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
+
+        alarmContainer = findViewById(R.id.alarmContainer);
 
         initAddAlarmButtons();
         alarmList = new AlarmList(this);
@@ -51,63 +56,28 @@ public class MainActivity extends AppCompatActivity {
         addAlarmButton.setContentDescription("Otwórz okno");
 
         addAlarmButton.setOnClickListener(v -> {
-            addNewAlarmWindow.initAddAlarmWindow(this);
+            AddNewAlarmWindow.initAddAlarmWindow();
         });
     }
 
-    public void addNewAlarmToContainer(Alarm alarm) {
-
-        LinearLayout alarmContainer = findViewById(R.id.alarmContainer);
-
+    public AlarmItem addNewAlarmToContainer(Alarm alarm) {
         if (alarmContainer == null) {
             Toast.makeText(this, "Nie znaleziono alarmContainer", Toast.LENGTH_LONG).show();
-            return;
+            return null;
         }
 
-        View alarmView = getLayoutInflater()
-                .inflate(R.layout.alarm_item, alarmContainer, false);
+        AlarmItem alarmItem = new AlarmItem(this, alarm);
 
-        TextView alarmTime = alarmView.findViewById(R.id.alarmTime);
-        TextView alarmDescription = alarmView.findViewById(R.id.alarmDescription);
+        alarmContainer.addView(alarmItem);
 
-        int hour;
-        int minute;
-
-        if(alarm.isSingle()){
-            hour = alarm.getHour();
-            minute = alarm.getMinute();
-        }
-        else{
-            hour = alarm.getNextAlarmId();
-            minute = alarm.getNextAlarmId();
-        }
-
-        String time = String.format("%02d:%02d", hour, minute);
-
-        alarmTime.setText(time);
-        alarmDescription.setText(String.format("Alarm_%d",alarm.getNextAlarmId()));
-
-        Switch alarmSwitch = alarmView.findViewById(R.id.alarmSwitch);
-        alarmSwitch.setChecked(alarm.isEnabled());
-        alarmSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (alarm.isEnabled()) {
-                alarmList.setAlarm(alarm);
-            } else {
-                alarmList.unSetAlarm(alarm);
-            }
-
-        });
-
-        ImageButton deleteAlam = alarmView.findViewById(R.id.deleteAlarm);
-        deleteAlam.setOnClickListener(v -> {
-            alarmList.removeAlarm(alarm);
-            alarmContainer.removeView(alarmView);
-        });
-
-        alarmContainer.addView(alarmView);
+        return alarmItem;
     }
 
-    static public AlarmList getAlarmList(){
-        return  alarmList;
+    public AlarmList getAlarmList(){
+        return alarmList;
+    }
+
+    public LinearLayout getAlarmContainer() {
+        return alarmContainer;
     }
 }

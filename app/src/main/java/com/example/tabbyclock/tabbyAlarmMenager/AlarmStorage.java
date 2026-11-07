@@ -36,6 +36,7 @@ public class AlarmStorage {
                 alarmObject.put("enabled", alarm.isEnabled());
                 alarmObject.put("hour",alarm.getHour());
                 alarmObject.put("minute",alarm.getMinute());
+                alarmObject.put("weekly",alarm.isWeekly());
 
                 JSONArray dataArray = new JSONArray();
 
@@ -87,7 +88,8 @@ public class AlarmStorage {
                         alarmObject.getBoolean("single"),
                         alarmObject.getBoolean("enabled"),
                         alarmObject.getInt("hour"),
-                        alarmObject.getInt("minute")
+                        alarmObject.getInt("minute"),
+                        alarmObject.getBoolean("weekly")
                 );
 
                 JSONArray dataArray = alarmObject.getJSONArray("list");

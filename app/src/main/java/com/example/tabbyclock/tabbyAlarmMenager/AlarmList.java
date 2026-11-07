@@ -60,13 +60,11 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
         alarm.setEnabled(true);
 
         if(alarm.isSingle() && alarm.getNextAlarm() == 0){
-            alarm.addRepetition(alarm.getHour(), alarm.getMinute(), getNewID());
+            alarm.addRepetition(-1,alarm.getHour(), alarm.getMinute(), getNewID());
         }
 
         for(AlarmData data: alarm.getList()){
-
             setAlarm(data.id,data.timeInMillis);
-
         }
 
         alarmListchange();
@@ -129,9 +127,7 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
                 context,
                 String.format(
                         java.util.Locale.getDefault(),
-                        "Budzik ustawiony na %02d:%02d",
-                        Time.getHour(timeInMillis),
-                        Time.getMinute(timeInMillis)
+                        "Budzik zadzwoni za " + Time.getTimeUntilAlarmFormatted(timeInMillis)
                 ),
                 Toast.LENGTH_LONG
         ).show();
@@ -143,8 +139,8 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
         if(!alarm.isEnabled()){
             return;
         }
-
         alarm.setEnabled(false);
+
         for(AlarmData data:alarm.getList()){
             unSetAlarm(data.id);
         }
@@ -178,19 +174,30 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
         }
         return true;
     }
-    public void addNewSingleAlarm(int hour, int minute) {
-        Alarm alarm = new Alarm(false,true);
 
-        alarm.addRepetition(hour,minute,getNewID());
+    private void addNewAlarm(Alarm alarm){
         alarmList.add(alarm);
 
         setAlarm(alarm);
 
-        context.addNewAlarmToContainer(alarm);
+        alarm.setGui(context.addNewAlarmToContainer(alarm));
+    }
+    public void addNewSingleAlarm(int hour, int minute) {
+        Alarm alarm = new Alarm(false,true,false);
+
+        alarm.addRepetition(-1,hour,minute,getNewID());
+
+        addNewAlarm(alarm);
     }
 
-    public void addNewWeeklyAlarm(ArrayList<Integer> dayList){
+    public void addNewWeeklyAlarm(ArrayList<Integer> dayList, int hour,int minute){
+        Log.d("TabbyClock_comment","xd");
+        Alarm alarm = new Alarm(false,false,true);
+        for(int day:dayList){
+            alarm.addRepetition(day,hour,minute,getNewID());
+        }
 
+        addNewAlarm(alarm);
     }
 
     public void removeAlarm(Alarm alarm){

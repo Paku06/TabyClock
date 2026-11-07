@@ -8,6 +8,7 @@ import android.os.Build;
 import android.provider.Settings;
 import android.widget.Toast;
 
+import com.example.tabbyclock.Windows.AlarmItem;
 import com.example.tabbyclock.time.Time;
 
 import java.io.Serializable;
@@ -19,43 +20,36 @@ public class Alarm implements Serializable {
     private boolean regularity;
     private boolean single;
     private boolean enabled;
+    private boolean weekly;
     private int hour;
     private int minute;
-
+    private AlarmItem gui;
     public Alarm(){
         list = new ArrayList<>();
     }
 
-    public Alarm(boolean regularity, boolean single, boolean enabled, int hour, int minute) {
+    public Alarm(boolean regularity, boolean single, boolean enabled, int hour, int minute, boolean weekly) {
         this.list = new ArrayList<>();
         this.regularity = regularity;
         this.single = single;
         this.enabled = enabled;
         this.hour = hour;
         this.minute = minute;
+        this.weekly = weekly;
     }
-    public Alarm(boolean regularity,boolean single){
+    public Alarm(boolean regularity,boolean single, boolean weekly){
         list = new ArrayList<>();
         this.regularity = regularity;
         this.single = single;
         this.enabled = false;
+        this.weekly = weekly;
     }
 
-    public void addRepetition(int hour,int minute, int id){
+    public void addRepetition(int dayOfWeek,int hour,int minute, int id){
         this.hour = hour;
         this.minute = minute;
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, hour);
-        calendar.set(Calendar.MINUTE, minute);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-
-        if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1);
-        }
-
-        list.add(new AlarmData(id,calendar.getTimeInMillis()));
+        list.add(new AlarmData(id,Time.getNextAlarm(dayOfWeek,hour,minute)));
     }
 
     public long getNextAlarm(){
@@ -81,48 +75,54 @@ public class Alarm implements Serializable {
         return 0;
     }
 
-
     public boolean isEnabled() {
         return enabled;
     }
-
     public void setRegularity(boolean regularity) {
         this.regularity = regularity;
     }
-
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+        if(gui != null) {
+            gui.setAlarmSwitch();
+        }
     }
-
     public void setSingle(boolean singleUse) {
         this.single = singleUse;
     }
-
     public boolean isRegularity() {
         return regularity;
     }
-
     public boolean isSingle() {
         return single;
     }
-
     public ArrayList<AlarmData> getList() {
         return list;
     }
-
     public int getMinute() {
         return minute;
     }
-
     public int getHour() {
         return hour;
     }
-
     public void setHour(int hour) {
         this.hour = hour;
     }
-
     public void setMinute(int minute){
         this.minute = minute;
+    }
+    public void setGui(AlarmItem alarmItem){
+        this.gui = alarmItem;
+    }
+    public AlarmItem getGui(){
+        return gui;
+    }
+
+    public boolean isWeekly() {
+        return weekly;
+    }
+
+    public void setWeekly(boolean weekly) {
+        this.weekly = weekly;
     }
 }

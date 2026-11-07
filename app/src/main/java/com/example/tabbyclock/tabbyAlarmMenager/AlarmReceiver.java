@@ -16,7 +16,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         int alarmId = intent.getIntExtra("alarmId", -1);
 
-        MainActivity.alarmList.alarmActive(alarmId);
+        MainActivity.mainActivity.getAlarmList().alarmActive(alarmId);
 
         context.startForegroundService(serviceIntent);
     }
