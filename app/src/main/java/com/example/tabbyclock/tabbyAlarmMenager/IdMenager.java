@@ -7,12 +7,12 @@ import java.util.ArrayList;
 public class IdMenager {
     private static ArrayList<Integer> idList;
 
-    public static void init(){
-        idList = AlarmStorage.loadIdList();
+    public static void init(AlarmStorage alarmStorage){
+        idList = alarmStorage.loadIdList();
     }
 
-    public static void save(){
-        AlarmStorage.saveIdList(idList);
+    public static void save(AlarmStorage alarmStorage) {
+        alarmStorage.saveIdList(idList);
     }
 
     public static void removeId(int id){

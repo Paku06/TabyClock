@@ -1,5 +1,8 @@
 package com.example.tabbyclock.tabbyAlarmMenager;
 
+import android.content.Context;
+import android.util.Log;
+
 import com.example.tabbyclock.time.Time;
 
 import java.util.ArrayList;
@@ -19,10 +22,14 @@ public class SingleAlarm extends Alarm{
     }
 
     @Override
-    public void active(AlarmData alarmData) {
+    public void active(AlarmData alarmData, Context context) {
+        Log.d("TabbyClock_comment", "single alarm active. id: " + alarmData.id);
+
+        Log.d("TabbyClock_comment", "Przed zmianą: " + isEnabled());
         setEnabled(false);
+        Log.d("TabbyClock_comment", "Po zmianie: " + isEnabled());
         IdMenager.removeId(alarmData.id);
-        repetitionList.remove(alarmData);
+        repetitionList.remove(0);
     }
 
     @Override

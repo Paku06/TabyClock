@@ -39,12 +39,25 @@ public class Time {
         long hours = totalMinutes / 60;
         long minutes = totalMinutes % 60;
 
-        return String.format(
-                java.util.Locale.getDefault(),
-                "%d godz. %d min.",
-                hours,
-                minutes
-        );
+        if(hours > 0) {
+            return String.format(
+                    java.util.Locale.getDefault(),
+                    "czas do alarmu: %d godz. %d min.",
+                    hours,
+                    minutes
+            );
+        }
+        else{
+            long seconds = (difference / 1000) % 60;
+            return String.format(
+                    java.util.Locale.getDefault(),
+                    "czas do alarmu: %d min. %d sek.",
+                    minutes,
+                    seconds
+            );
+        }
+
+
     }
 
     static public long getNextAlarm(int dayOfWeek, int hour, int minute){

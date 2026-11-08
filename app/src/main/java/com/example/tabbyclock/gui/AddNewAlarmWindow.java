@@ -1,4 +1,4 @@
-package com.example.tabbyclock.Windows;
+package com.example.tabbyclock.gui;
 
 import android.app.AlertDialog;
 import android.view.Gravity;
@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.R;
+import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -61,7 +62,7 @@ public class AddNewAlarmWindow {
         int minute = minutePicker.getValue();
 
         if(repeatingMode == MODE_ONE_ONLY) {
-            MainActivity.mainActivity.getAlarmList().addNewSingleAlarm(hour, minute);
+            AlarmList.addNewSingleAlarm(hour, minute);
         }
         else if(repeatingMode == MODE_WEEKLY){
             ArrayList<Integer> days = new ArrayList<>();
@@ -72,7 +73,7 @@ public class AddNewAlarmWindow {
 
             }
 
-            MainActivity.mainActivity.getAlarmList().addNewWeeklyAlarm(days,hour,minute);
+           AlarmList.addNewWeeklyAlarm(days,hour,minute);
         }
 
         dialog.dismiss();

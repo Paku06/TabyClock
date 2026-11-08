@@ -6,19 +6,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.provider.Settings;
+import android.util.Log;
 import android.widget.Toast;
 
-import com.example.tabbyclock.main.MainActivity;
-import com.example.tabbyclock.time.Time;
-
 public class TabbyAlarmMenager {
-    public static void setAlarm(int id,long timeInMillis) {
+    public static void setAlarm(Context context, int id, long timeInMillis) {
         AlarmManager alarmManager =
-                (AlarmManager) MainActivity.mainActivity.getSystemService(Context.ALARM_SERVICE);
+                (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
         if (alarmManager == null) {
             Toast.makeText(
-                    MainActivity.mainActivity,
+                    context,
                     "Nie można uruchomić menedżera alarmów.",
                     Toast.LENGTH_LONG
             ).show();
@@ -29,7 +27,7 @@ public class TabbyAlarmMenager {
                 && !alarmManager.canScheduleExactAlarms()) {
 
             Toast.makeText(
-                    MainActivity.mainActivity,
+                    context,
                     "Zezwól aplikacji na ustawianie dokładnych alarmów.",
                     Toast.LENGTH_LONG
             ).show();
@@ -38,26 +36,31 @@ public class TabbyAlarmMenager {
                     new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
 
             settingsIntent.setData(
-                    android.net.Uri.parse("package:" + MainActivity.mainActivity.getPackageName())
+                    android.net.Uri.parse("package:" + context.getPackageName())
             );
 
             settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            MainActivity.mainActivity.startActivity(settingsIntent);
+            context.startActivity(settingsIntent);
 
             return;
         }
 
-        Intent intent = new Intent(MainActivity.mainActivity, AlarmReceiver.class);
+        Intent intent = new Intent(context, AlarmReceiver.class);
         intent.putExtra("alarmId", id);
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                MainActivity.mainActivity,
+                context,
                 id,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT
                         | PendingIntent.FLAG_IMMUTABLE
         );
 
+        Log.d("TabbyClock_comment", "ID: " + id);
+        Log.d("TabbyClock_comment", "alarm time in millis: " + timeInMillis);
+        Log.d("TabbyClock_comment", "current time in millis: " + System.currentTimeMillis());
+        Log.d("TabbyClock_comment", "difference in millis: " +
+                (timeInMillis - System.currentTimeMillis()));
 
         alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
@@ -65,27 +68,17 @@ public class TabbyAlarmMenager {
                 pendingIntent
         );
 
-
-        Toast.makeText(
-                MainActivity.mainActivity,
-                String.format(
-                        java.util.Locale.getDefault(),
-                        "Budzik zadzwoni za " + Time.getTimeUntilAlarmFormatted(timeInMillis)
-                ),
-                Toast.LENGTH_LONG
-        ).show();
-
-
+        Log.d("TabbyClock_comment", "Alarm planed");
     }
 
-    public static void unSetAlarm(int id) {
+    public static void unSetAlarm(Context context,int id) {
         AlarmManager alarmManager =
-                (AlarmManager) MainActivity.mainActivity.getSystemService(Context.ALARM_SERVICE);
+                (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
 
-        Intent intent = new Intent(MainActivity.mainActivity, AlarmReceiver.class);
+        Intent intent = new Intent(context, AlarmReceiver.class);
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                MainActivity.mainActivity,
+                context,
                 id,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE

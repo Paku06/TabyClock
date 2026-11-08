@@ -35,6 +35,7 @@
             android:turnScreenOn="true" />
         <receiver
             android:name=".tabbyAlarmMenager.AlarmReceiver"
+            android:enabled="true"
             android:exported="false" />
         <service
             android:name=".tabbyAlarmMenager.AlarmService"

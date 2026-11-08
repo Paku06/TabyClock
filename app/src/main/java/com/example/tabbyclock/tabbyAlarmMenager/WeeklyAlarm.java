@@ -1,8 +1,12 @@
 package com.example.tabbyclock.tabbyAlarmMenager;
 
+import android.content.Context;
+
+import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.time.Time;
 
 import java.util.ArrayList;
+import java.util.Collection;
 
 public class WeeklyAlarm extends Alarm{
     private ArrayList<Integer> dayList;
@@ -21,16 +25,22 @@ public class WeeklyAlarm extends Alarm{
         for(int day:dayList){
             repetitionList.add(new AlarmData(IdMenager.getNewId(), Time.getNextAlarm(day,hour,minute)));
         }
+
+        repetitionList.sort(new comparator());
     }
 
     @Override
-    public void active(AlarmData alarmData) {
+    public void active(AlarmData alarmData, Context context) {
+        repetitionList.remove(alarmData);
+
         int newId = IdMenager.getNewId();
         long timeInMillis = Time.getNextAlarm(Time.currentDayOfWeek(),hour,minute);
 
         repetitionList.add(new AlarmData(newId, timeInMillis));
 
-        TabbyAlarmMenager.setAlarm(newId,timeInMillis);
+        TabbyAlarmMenager.setAlarm(context,newId,timeInMillis);
+
+        repetitionList.sort(new comparator());
     }
 
     @Override

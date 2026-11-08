@@ -1,5 +1,8 @@
 package com.example.tabbyclock.tabbyAlarmMenager;
 
+import android.content.Context;
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import com.example.tabbyclock.main.MainActivity;
@@ -7,19 +10,28 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 
-public class AlarmList implements Iterable<Alarm>, Serializable {
-    private ArrayList<Alarm> alarmList;
-    public AlarmList(){
-        alarmList = AlarmStorage.loadAlarms();
-        IdMenager.init();
+
+public class AlarmList implements Serializable{
+    private static ArrayList<Alarm> alarmList;
+    private static AlarmStorage alarmStorage;
+    public static void init(Context context){
+        Log.d("TabbyClock_comment","alarm list init");
+
+        alarmStorage = new AlarmStorage(context);
+
+        alarmList = alarmStorage.loadAlarms();
+        IdMenager.init(alarmStorage);
     }
 
-    public void alarmActive(int id){
-        for (Alarm alarm : alarmList) {
-            for (AlarmData data : alarm.getRepetitionList()) {
-                if (data.id == id) {
+    public static void alarmActive(int id, Context context){
+        Log.d("TabbyClock_comment","alarm list active");
 
-                    alarm.active(data);
+        for (Alarm alarm : alarmList) {
+            for (AlarmData data: alarm.getRepetitionList()) {
+                if (data.id == id) {
+                    Log.d("TabbyClock_comment", "active alarm find");
+
+                    alarm.active(data, context);
 
 
                     alarmListchange();
@@ -28,13 +40,8 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
             }
         }
     }
-    public Alarm get(int index){
-        return alarmList.get(index);
-    }
 
-
-
-    public void setAlarm(Alarm alarm){
+    public static void setAlarm(Alarm alarm){
         if(alarm.isEnabled()){
             return ;
         }
@@ -44,21 +51,21 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
         alarm.addRepetitions();
 
         for(AlarmData data: alarm.getRepetitionList()){
-            TabbyAlarmMenager.setAlarm(data.id,data.timeInMillis);
+            TabbyAlarmMenager.setAlarm(MainActivity.mainActivity,data.id,data.timeInMillis);
         }
 
         alarmListchange();
     }
 
 
-    public void unSetAlarm(Alarm alarm){
+    public static void unSetAlarm(Alarm alarm){
         if(!alarm.isEnabled()){
             return;
         }
         alarm.setEnabled(false);
 
         for(AlarmData data:alarm.getRepetitionList()){
-            TabbyAlarmMenager.unSetAlarm(data.id);
+            TabbyAlarmMenager.unSetAlarm(MainActivity.mainActivity, data.id);
         }
 
         alarm.clear();
@@ -68,26 +75,26 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
 
 
 
-    private void addNewAlarm(Alarm alarm){
+    private static void addNewAlarm(Alarm alarm){
         alarmList.add(alarm);
 
         setAlarm(alarm);
 
         MainActivity.mainActivity.addNewAlarmToContainer(alarm);
     }
-    public void addNewSingleAlarm(int hour, int minute) {
+    public static void addNewSingleAlarm(int hour, int minute) {
         SingleAlarm alarm = new SingleAlarm(hour,minute);
 
         addNewAlarm(alarm);
     }
 
-    public void addNewWeeklyAlarm(ArrayList<Integer> dayList, int hour,int minute){
+    public static void addNewWeeklyAlarm(ArrayList<Integer> dayList, int hour,int minute){
         WeeklyAlarm alarm = new WeeklyAlarm(hour,minute,dayList);
 
         addNewAlarm(alarm);
     }
 
-    public void removeAlarm(Alarm alarm){
+    public static void removeAlarm(Alarm alarm){
         unSetAlarm(alarm);
 
         alarmList.remove(alarm);
@@ -100,13 +107,12 @@ public class AlarmList implements Iterable<Alarm>, Serializable {
 
 
 
-    private void alarmListchange(){
-        AlarmStorage.saveAlarms(alarmList);
-        IdMenager.save();
+    static void alarmListchange(){
+        alarmStorage.saveAlarms(alarmList);
+        IdMenager.save(alarmStorage);
     }
-    @NonNull
-    @Override
-    public Iterator<Alarm> iterator() {
-        return alarmList.iterator();
+
+    public static ArrayList<Alarm> getList() {
+        return alarmList;
     }
 }

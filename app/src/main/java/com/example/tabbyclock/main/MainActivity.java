@@ -1,11 +1,8 @@
 package com.example.tabbyclock.main;
 
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageButton;
+import android.util.Log;
 import android.widget.LinearLayout;
-import android.widget.Switch;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,19 +11,18 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.tabbyclock.Windows.AlarmItem;
+import com.example.tabbyclock.gui.AlarmItem;
 import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
 import com.example.tabbyclock.R;
-import com.example.tabbyclock.Windows.AddNewAlarmWindow;
+import com.example.tabbyclock.gui.AddNewAlarmWindow;
+import com.example.tabbyclock.time.Updater;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import com.example.tabbyclock.tabbyAlarmMenager.*;
 
 public class MainActivity extends AppCompatActivity {
-    private AlarmList alarmList;
     private LinearLayout alarmContainer;
     public static MainActivity mainActivity;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mainActivity = this;
@@ -35,11 +31,12 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
 
+        Updater.init();
         alarmContainer = findViewById(R.id.alarmContainer);
 
         initAddAlarmButtons();
-        alarmList = new AlarmList();
-        for(Alarm alarm: alarmList){
+        AlarmList.init(this);
+        for(Alarm alarm: AlarmList.getList()){
             addNewAlarmToContainer(alarm);
         }
 
@@ -68,15 +65,10 @@ public class MainActivity extends AppCompatActivity {
         AlarmItem alarmItem = new AlarmItem(this, alarm);
 
         alarmContainer.addView(alarmItem);
-
-        alarm.setGui(alarmItem);
     }
 
-    public AlarmList getAlarmList(){
-        return alarmList;
-    }
-
-    public LinearLayout getAlarmContainer() {
-        return alarmContainer;
+    public void removeAlarmFromContainer(AlarmItem alarmItem){
+        alarmContainer.removeView(alarmItem);
+        Updater.remove(alarmItem);
     }
 }
