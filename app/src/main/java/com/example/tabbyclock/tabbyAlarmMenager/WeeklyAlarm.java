@@ -23,7 +23,7 @@ public class WeeklyAlarm extends Alarm{
     @Override
     public void addRepetitions() {
         for(int day:dayList){
-            repetitionList.add(new AlarmData(IdMenager.getNewId(), Time.getNextAlarm(day,hour,minute)));
+            repetitionList.add(new AlarmData(IdMenager.getNewId(), Time.getNextWeeklyAlarm(day,hour,minute)));
         }
 
         repetitionList.sort(new comparator());
@@ -34,7 +34,7 @@ public class WeeklyAlarm extends Alarm{
         repetitionList.remove(alarmData);
 
         int newId = IdMenager.getNewId();
-        long timeInMillis = Time.getNextAlarm(Time.currentDayOfWeek(),hour,minute);
+        long timeInMillis = Time.getNextWeeklyAlarm(Time.currentDayOfWeek(),hour,minute);
 
         repetitionList.add(new AlarmData(newId, timeInMillis));
 
@@ -44,8 +44,8 @@ public class WeeklyAlarm extends Alarm{
     }
 
     @Override
-    public String getType() {
-        return "Weekly";
+    public int getType() {
+        return AlarmList.ALARM_TYPE_WEEKLY;
     }
 
     public ArrayList<Integer> getDayList() {

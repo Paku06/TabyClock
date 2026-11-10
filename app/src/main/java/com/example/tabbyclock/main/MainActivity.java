@@ -23,6 +23,7 @@ import com.example.tabbyclock.tabbyAlarmMenager.*;
 public class MainActivity extends AppCompatActivity {
     private LinearLayout alarmContainer;
     public static MainActivity mainActivity;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mainActivity = this;
@@ -49,8 +50,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void initAddAlarmButtons() {
         FloatingActionButton addAlarmButton = findViewById(R.id.addAlarmButton);
-
-        addAlarmButton.setContentDescription("Otwórz okno");
 
         addAlarmButton.setOnClickListener(v -> {
             AddNewAlarmWindow.initAddAlarmWindow();

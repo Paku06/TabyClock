@@ -70,7 +70,7 @@ public abstract class Alarm implements Serializable{
         return enabled;
     }
 
-    public abstract String getType();
+    public abstract int getType();
 
     public void clear(){
         for(AlarmData data: repetitionList){
@@ -78,7 +78,6 @@ public abstract class Alarm implements Serializable{
         }
 
         repetitionList.clear();
-        //AlarmList.alarmListchange();
     }
 
     protected class comparator implements Comparator<AlarmData> {

@@ -13,6 +13,14 @@ public class AlarmStorage {
     private  final String PREFS_NAME = "TabbyClockPrefs";
     private  final String ID_LIST_KEY = "idList";
     private  final String ALARMS_KEY = "alarms";
+    public final String ALARM_DATA_ID_KEY = "AlarmData_id";
+    private final String ALARM_DATA_TIME_KEY = "AlarmData_time";
+    private final String ENABLED_KEY = "enabled";
+    private final String HOUR_KEY = "hour";
+    private final String MINUTE_KEY = "minute";
+    private final String TYPE_KEY = "type";
+    private final String REPETITION_LIST_KEY = "repetitionList";
+    private final String DAYS_OF_WEEK = "days_of_week";
 
     private final Context context;
 
@@ -26,8 +34,8 @@ public class AlarmStorage {
 
             JSONObject dataObject = new JSONObject();
 
-            dataObject.put("id", data.id);
-            dataObject.put("timeInMillis", data.timeInMillis);
+            dataObject.put(ALARM_DATA_ID_KEY, data.id);
+            dataObject.put(ALARM_DATA_TIME_KEY, data.timeInMillis);
 
             dataArray.put(dataObject);
         }
@@ -58,16 +66,16 @@ public class AlarmStorage {
 
                 JSONObject alarmObject = new JSONObject();
 
-                alarmObject.put("enabled", alarm.isEnabled());
-                alarmObject.put("hour",alarm.getHour());
-                alarmObject.put("minute",alarm.getMinute());
-                alarmObject.put("type", alarm.getType());
+                alarmObject.put(ENABLED_KEY, alarm.isEnabled());
+                alarmObject.put(HOUR_KEY,alarm.getHour());
+                alarmObject.put(MINUTE_KEY,alarm.getMinute());
+                alarmObject.put(TYPE_KEY, alarm.getType());
 
-                alarmObject.put("repetitionList", makeAlarmDataArray(alarm.getRepetitionList()));
+                alarmObject.put(REPETITION_LIST_KEY, makeAlarmDataArray(alarm.getRepetitionList()));
 
                 if(alarm instanceof WeeklyAlarm){
                     WeeklyAlarm weeklyAlarm = (WeeklyAlarm)alarm;
-                    alarmObject.put("dayList",makeIntegerArray(weeklyAlarm.getDayList()));
+                    alarmObject.put(DAYS_OF_WEEK,makeIntegerArray(weeklyAlarm.getDayList()));
                 }
 
                 alarmsArray.put(alarmObject);
@@ -97,8 +105,8 @@ public class AlarmStorage {
         for (int j = 0; j < jsonArray.length(); j++) {
             JSONObject dataObject = jsonArray.getJSONObject(j);
 
-            int id = dataObject.getInt("id");
-            long timeInMillis = dataObject.getLong("timeInMillis");
+            int id = dataObject.getInt(ALARM_DATA_ID_KEY);
+            long timeInMillis = dataObject.getLong(ALARM_DATA_TIME_KEY);
 
             AlarmData data = new AlarmData(id, timeInMillis);
 
@@ -125,18 +133,18 @@ public class AlarmStorage {
 
                 JSONObject alarmObject = alarmsArray.getJSONObject(i);
 
-                int hour = alarmObject.getInt("hour");
-                int minute = alarmObject.getInt("minute");
-                boolean enabled = alarmObject.getBoolean("enabled");
+                int hour = alarmObject.getInt(HOUR_KEY);
+                int minute = alarmObject.getInt(MINUTE_KEY);
+                boolean enabled = alarmObject.getBoolean(ENABLED_KEY);
 
-                ArrayList<AlarmData> repetitionList = getDataList(alarmObject.getJSONArray("repetitionList"));
+                ArrayList<AlarmData> repetitionList = getDataList(alarmObject.getJSONArray(REPETITION_LIST_KEY));
 
-                String type = alarmObject.getString("type");
-                if(type.equals("Single")){
+                int type = alarmObject.getInt(TYPE_KEY);
+                if(type == AlarmList.ALARM_TYPE_SINGLE){
                     alarms.add(new SingleAlarm(repetitionList,hour,minute,enabled));
                 }
-                else if(type.equals("Weekly")){
-                    ArrayList<Integer> dayList = getIntegerList(alarmObject.getJSONArray("dayList"));
+                else if(type == AlarmList.ALARM_TYPE_WEEKLY){
+                    ArrayList<Integer> dayList = getIntegerList(alarmObject.getJSONArray(DAYS_OF_WEEK));
 
                     alarms.add(new WeeklyAlarm(repetitionList,hour,minute,enabled,dayList));
                 }

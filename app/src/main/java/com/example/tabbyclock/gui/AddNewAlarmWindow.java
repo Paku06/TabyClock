@@ -20,15 +20,14 @@ import java.util.ArrayList;
 import java.util.Calendar;
 
 public class AddNewAlarmWindow {
-    final private static String[] repeatingOptions = {
+    private final static String SINGLE_ALARM_MESSAGE = "ALARM WŁĄCZY SIĘ TYLKO RAZ";
+    private final static String[] REAPITING_OPTIONS = {
             "Tylko raz",
             "Wybrane dni tygodnia",
             "Regularnie",
             "Nieregularnie"
     };
     final private static String[] WEEK_DAYS = {"PON.", "WT.", "ŚR", "CZW", "PT", "SOB.", "NIEDZ."};
-    final private static int MODE_ONE_ONLY = 0;
-    final private static int MODE_WEEKLY = 1;
     private static int repeatingMode;
     private static NumberPicker hourPicker;
     private static NumberPicker minutePicker;
@@ -61,10 +60,10 @@ public class AddNewAlarmWindow {
         int hour = hourPicker.getValue();
         int minute = minutePicker.getValue();
 
-        if(repeatingMode == MODE_ONE_ONLY) {
+        if(repeatingMode == AlarmList.ALARM_TYPE_SINGLE) {
             AlarmList.addNewSingleAlarm(hour, minute);
         }
-        else if(repeatingMode == MODE_WEEKLY){
+        else if(repeatingMode == AlarmList.ALARM_TYPE_WEEKLY){
             ArrayList<Integer> days = new ArrayList<>();
             for(int i=0;i<daysSwiches.size();i++) {
                 if(daysSwiches.get(i).isChecked()){
@@ -78,16 +77,16 @@ public class AddNewAlarmWindow {
 
         dialog.dismiss();
     }
-    private static void repeatingOnlyOne(MainActivity activity, LinearLayout layout){
-        repeatingMode = MODE_ONE_ONLY;
+    private static void repeatingSingle(MainActivity activity, LinearLayout layout){
+        repeatingMode = AlarmList.ALARM_TYPE_SINGLE;
 
         TextView text = new TextView(activity);
-        text.setText("ALARM WŁĄCZY SIĘ TYLKO RAZ");
+        text.setText(SINGLE_ALARM_MESSAGE);
         text.setGravity(Gravity.CENTER);
         layout.addView(text);
     }
     private static void repeatingWeekly(MainActivity activity,LinearLayout layout){
-        repeatingMode = MODE_WEEKLY;
+        repeatingMode = AlarmList.ALARM_TYPE_WEEKLY;
         daysSwiches = new ArrayList<>();
 
         for(String day: WEEK_DAYS){
@@ -105,7 +104,7 @@ public class AddNewAlarmWindow {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 MainActivity.mainActivity,
                 android.R.layout.simple_spinner_item,
-                repeatingOptions
+                REAPITING_OPTIONS
         );
 
         adapter.setDropDownViewResource(
@@ -128,10 +127,10 @@ public class AddNewAlarmWindow {
 
                 String selectedMode = parent.getItemAtPosition(position).toString();
 
-                if (selectedMode.equals(repeatingOptions[MODE_ONE_ONLY])) {
-                    repeatingOnlyOne(MainActivity.mainActivity,repeatingOptionsContainer);
+                if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_SINGLE])) {
+                    repeatingSingle(MainActivity.mainActivity,repeatingOptionsContainer);
                 }
-                else if (selectedMode.equals(repeatingOptions[MODE_WEEKLY])) {
+                else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_WEEKLY])) {
                     repeatingWeekly(MainActivity.mainActivity,repeatingOptionsContainer);
                 }
                 else if (selectedMode.equals("Regularnie")) {

@@ -20,7 +20,6 @@ public class Time {
         long currentTime = System.currentTimeMillis();
         long difference = timeInMillis - currentTime;
 
-        // Jeśli alarm jest już w przeszłości, zwróć -1
         if (difference <= 0) {
             return -1;
         }
@@ -56,29 +55,30 @@ public class Time {
                     seconds
             );
         }
-
-
     }
-
-    static public long getNextAlarm(int dayOfWeek, int hour, int minute){
+    static private Calendar getCurrentDate(int hour,int minute){
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.HOUR_OF_DAY, hour);
         calendar.set(Calendar.MINUTE, minute);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
 
-        if(dayOfWeek >= 0) {
-            calendar.add(Calendar.DAY_OF_YEAR, dayOfWeek - currentDayOfWeek());
-        }
+        return calendar;
+    }
+
+    static public long getNextAlarm(int hour,int minute){
+        Calendar calendar = getCurrentDate(hour,minute);
 
         if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
-            if(dayOfWeek == -1) {
-                calendar.add(Calendar.DAY_OF_YEAR, 1);
-            }
-            else{
-                calendar.add(Calendar.DAY_OF_YEAR, DAYS_IN_WEEK);
-            }
+            calendar.add(Calendar.DAY_OF_YEAR, 1);
         }
+
+        return calendar.getTimeInMillis();
+    }
+    static public long getNextWeeklyAlarm(int dayOfWeek, int hour, int minute){
+        Calendar calendar = getCurrentDate(hour,minute);
+
+        calendar.add(Calendar.DAY_OF_YEAR, (dayOfWeek - currentDayOfWeek() + DAYS_IN_WEEK)%DAYS_IN_WEEK);
 
         return  calendar.getTimeInMillis();
     }

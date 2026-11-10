@@ -11,7 +11,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class AlarmActivity extends Activity {
-
+    private final String MESSAGE = "Czas wstać!";
+    private final String STOP_TEXT = "WYŁĄCZ BUDZIK";
+    private final String TITLE_TEXT = "⏰ ALARM!";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,17 +35,17 @@ public class AlarmActivity extends Activity {
         layout.setPadding(40, 40, 40, 40);
 
         TextView title = new TextView(this);
-        title.setText("⏰ ALARM!");
+        title.setText(TITLE_TEXT);
         title.setTextSize(36);
         title.setGravity(Gravity.CENTER);
 
         TextView message = new TextView(this);
-        message.setText("Czas wstać!");
+        message.setText(MESSAGE);
         message.setTextSize(24);
         message.setGravity(Gravity.CENTER);
 
         Button stopButton = new Button(this);
-        stopButton.setText("WYŁĄCZ BUDZIK");
+        stopButton.setText(STOP_TEXT);
 
         LinearLayout.LayoutParams buttonParams =
                 new LinearLayout.LayoutParams(

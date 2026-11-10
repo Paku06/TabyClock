@@ -10,6 +10,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 public class TabbyAlarmMenager {
+    public final static String ID_KEY = "id";
     public static void setAlarm(Context context, int id, long timeInMillis) {
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -46,7 +47,7 @@ public class TabbyAlarmMenager {
         }
 
         Intent intent = new Intent(context, AlarmReceiver.class);
-        intent.putExtra("alarmId", id);
+        intent.putExtra(ID_KEY, id);
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
