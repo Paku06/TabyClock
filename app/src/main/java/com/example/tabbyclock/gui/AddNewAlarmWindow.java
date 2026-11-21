@@ -1,6 +1,7 @@
 package com.example.tabbyclock.gui;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
@@ -20,22 +21,24 @@ import java.util.ArrayList;
 import java.util.Calendar;
 
 public class AddNewAlarmWindow {
-    private final static String SINGLE_ALARM_MESSAGE = "ALARM WŁĄCZY SIĘ TYLKO RAZ";
-    private final static String[] REAPITING_OPTIONS = {
+    private final String SINGLE_ALARM_MESSAGE = "ALARM WŁĄCZY SIĘ TYLKO RAZ";
+    private final String[] REAPITING_OPTIONS = {
             "Tylko raz",
             "Wybrane dni tygodnia",
             "Regularnie",
             "Nieregularnie"
     };
-    final private static String[] WEEK_DAYS = {"PON.", "WT.", "ŚR", "CZW", "PT", "SOB.", "NIEDZ."};
-    private static int repeatingMode;
-    private static NumberPicker hourPicker;
-    private static NumberPicker minutePicker;
-    private static Spinner repeatingSpinner;
-    private static View view;
-    private static AlertDialog dialog;
-    private static ArrayList<Switch> daysSwiches;
-    static private void initHourPicker() {
+    final private String[] WEEK_DAYS = {"PON.", "WT.", "ŚR", "CZW", "PT", "SOB.", "NIEDZ."};
+    private int repeatingMode;
+    private NumberPicker hourPicker;
+    private NumberPicker minutePicker;
+    private Spinner repeatingSpinner;
+    private View view;
+    private AlertDialog dialog;
+    private ArrayList<Switch> daysSwiches;
+    private MainActivity context;
+    private AlarmContainer alarmContainer;
+    private void initHourPicker() {
         hourPicker = view.findViewById(R.id.hourPicker);
         minutePicker = view.findViewById(R.id.minutePicker);
 
@@ -56,12 +59,12 @@ public class AddNewAlarmWindow {
         minutePicker.setValue(currentMinute);
     }
 
-    private static void onClickAddNewAlarm() {
+    private void onClickAddNewAlarm() {
         int hour = hourPicker.getValue();
         int minute = minutePicker.getValue();
 
         if(repeatingMode == AlarmList.ALARM_TYPE_SINGLE) {
-            AlarmList.addNewSingleAlarm(hour, minute);
+            AlarmList.addNewSingleAlarm(hour, minute,alarmContainer);
         }
         else if(repeatingMode == AlarmList.ALARM_TYPE_WEEKLY){
             ArrayList<Integer> days = new ArrayList<>();
@@ -72,25 +75,25 @@ public class AddNewAlarmWindow {
 
             }
 
-           AlarmList.addNewWeeklyAlarm(days,hour,minute);
+           AlarmList.addNewWeeklyAlarm(days,hour,minute,alarmContainer);
         }
 
         dialog.dismiss();
     }
-    private static void repeatingSingle(MainActivity activity, LinearLayout layout){
+    private void repeatingSingle(LinearLayout layout){
         repeatingMode = AlarmList.ALARM_TYPE_SINGLE;
 
-        TextView text = new TextView(activity);
+        TextView text = new TextView(context);
         text.setText(SINGLE_ALARM_MESSAGE);
         text.setGravity(Gravity.CENTER);
         layout.addView(text);
     }
-    private static void repeatingWeekly(MainActivity activity,LinearLayout layout){
+    private void repeatingWeekly(LinearLayout layout){
         repeatingMode = AlarmList.ALARM_TYPE_WEEKLY;
         daysSwiches = new ArrayList<>();
 
         for(String day: WEEK_DAYS){
-            Switch daySwich = new Switch(activity);
+            Switch daySwich = new Switch(context);
 
             daysSwiches.add(daySwich);
 
@@ -98,11 +101,11 @@ public class AddNewAlarmWindow {
             layout.addView(daySwich);
         }
     }
-    private static void initRepeatingSpinner(){
+    private void initRepeatingSpinner(){
         repeatingSpinner = view.findViewById(R.id.alarmRepeatingSpinner);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                MainActivity.mainActivity,
+                context,
                 android.R.layout.simple_spinner_item,
                 REAPITING_OPTIONS
         );
@@ -128,10 +131,10 @@ public class AddNewAlarmWindow {
                 String selectedMode = parent.getItemAtPosition(position).toString();
 
                 if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_SINGLE])) {
-                    repeatingSingle(MainActivity.mainActivity,repeatingOptionsContainer);
+                    repeatingSingle(repeatingOptionsContainer);
                 }
                 else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_WEEKLY])) {
-                    repeatingWeekly(MainActivity.mainActivity,repeatingOptionsContainer);
+                    repeatingWeekly(repeatingOptionsContainer);
                 }
                 else if (selectedMode.equals("Regularnie")) {
                 }
@@ -146,14 +149,14 @@ public class AddNewAlarmWindow {
             }
         });
     }
-    public static void initAddAlarmWindow() {
-        view = MainActivity.mainActivity.getLayoutInflater()
+
+    public void openWindow(){
+        view = context.getLayoutInflater()
                 .inflate(R.layout.add_alarm_window, null);
 
-        dialog = new AlertDialog.Builder(MainActivity.mainActivity)
+        dialog = new AlertDialog.Builder(context)
                 .setView(view)
                 .create();
-
 
         initHourPicker();
 
@@ -165,6 +168,10 @@ public class AddNewAlarmWindow {
         });
 
         dialog.show();
+    }
+    public AddNewAlarmWindow(MainActivity context, AlarmContainer alarmContainer) {
+        this.context = context;
+        this.alarmContainer = alarmContainer;
     }
 
 }

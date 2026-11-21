@@ -23,25 +23,31 @@ public class AlarmItem extends LinearLayout implements Updatable {
     private TextView alarmTime;
     private TextView alarmName;
     private Context context;
-    public AlarmItem(Context context, Alarm alarm) {
+    public AlarmItem(Context context, Alarm alarm, AlarmContainer alarmContainer) {
         super(context);
         this.context = context;
         this.alarm = alarm;
 
+        Log.d("TabbyClock_comment", "start");
         LayoutInflater.from(context).inflate(
                 R.layout.alarm_item,
                 this,
                 true
         );
 
-        init();
+        Log.d("TabbyClock_comment", "init start");
+        init(alarmContainer);
+        Log.d("TabbyClock_comment", "init finished");
+
         Updater.add(this);
+        Log.d("TabbyClock_comment", "Updater.add finished");
+
         update();
+        Log.d("TabbyClock_comment", "update finished");
     }
 
     @Override
     public void update(){
-        Log.d("TabbyClock_comment", "1GUI enabled: " + alarm.isEnabled());
         long timeinMillis = alarm.getNextAlarm();
 
         if (timeinMillis == 0){
@@ -54,9 +60,7 @@ public class AlarmItem extends LinearLayout implements Updatable {
         setAlarmName(alarm.getNextAlarmId());
 
         setAlarmTime(alarm.getHour(),alarm.getMinute());
-        Log.d("TabbyClock_comment", "2GUI enabled: " + alarm.isEnabled());
         setAlarmSwitch();
-        Log.d("TabbyClock_comment", "3GUI enabled: " + alarm.isEnabled());
     }
     private void setAlarmName(int id){
         alarmName.setText(String.format("alarm_id:%d",id));
@@ -68,7 +72,7 @@ public class AlarmItem extends LinearLayout implements Updatable {
     public void setAlarmTime(int hour, int minute){
         alarmTime.setText(String.format("%02d:%02d", hour, minute));
     }
-    private void init(){
+    private void init(AlarmContainer alarmContainer){
         alarmTime = findViewById(R.id.alarmTime);
         alarmDescription = findViewById(R.id.alarmDescription);
         alarmName = findViewById(R.id.alarmName);
@@ -85,7 +89,7 @@ public class AlarmItem extends LinearLayout implements Updatable {
         ImageButton deleteAlam = findViewById(R.id.deleteAlarm);
         deleteAlam.setOnClickListener(v -> {
             AlarmList.removeAlarm(alarm);
-            MainActivity.mainActivity.removeAlarmFromContainer(this);
+            alarmContainer.removeAlarmFromContainer(this);
         });
 
     }

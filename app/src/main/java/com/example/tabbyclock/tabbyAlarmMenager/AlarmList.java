@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.example.tabbyclock.gui.AlarmContainer;
 import com.example.tabbyclock.main.MainActivity;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -16,7 +17,11 @@ public class AlarmList implements Serializable{
     public static final int ALARM_TYPE_WEEKLY = 1;
     private static ArrayList<Alarm> alarmList;
     private static AlarmStorage alarmStorage;
-    public static void init(Context context){
+    private static Context context;
+
+    public static void init(Context newContext){
+        context = newContext.getApplicationContext();
+
         Log.d("TabbyClock_comment","alarm list init");
 
         alarmStorage = new AlarmStorage(context);
@@ -53,7 +58,7 @@ public class AlarmList implements Serializable{
         alarm.addRepetitions();
 
         for(AlarmData data: alarm.getRepetitionList()){
-            TabbyAlarmMenager.setAlarm(MainActivity.mainActivity,data.id,data.timeInMillis);
+            TabbyAlarmMenager.setAlarm(context,data.id,data.timeInMillis);
         }
 
         alarmListchange();
@@ -67,7 +72,7 @@ public class AlarmList implements Serializable{
         alarm.setEnabled(false);
 
         for(AlarmData data:alarm.getRepetitionList()){
-            TabbyAlarmMenager.unSetAlarm(MainActivity.mainActivity, data.id);
+            TabbyAlarmMenager.unSetAlarm(context, data.id);
         }
 
         alarm.clear();
@@ -77,23 +82,34 @@ public class AlarmList implements Serializable{
 
 
 
-    private static void addNewAlarm(Alarm alarm){
+    /*private static void addNewAlarm(Alarm alarm){
         alarmList.add(alarm);
 
         setAlarm(alarm);
 
-        MainActivity.mainActivity.addNewAlarmToContainer(alarm);
+        MainActivity.addNewAlarmToContainer(alarm);
+    }*/
+
+    private static void addNewAlarm(Alarm alarm, AlarmContainer alarmContainer){
+        alarmList.add(alarm);
+
+        setAlarm(alarm);
+
+        Log.d("TabbyClock_comment","1111sss");
+        alarmContainer.addNewAlarmToContainer(alarm);
+        Log.d("TabbyClock_comment","222");
+
     }
-    public static void addNewSingleAlarm(int hour, int minute) {
+    public static void addNewSingleAlarm(int hour, int minute, AlarmContainer alarmContainer) {
         SingleAlarm alarm = new SingleAlarm(hour,minute);
 
-        addNewAlarm(alarm);
+        addNewAlarm(alarm,alarmContainer);
     }
 
-    public static void addNewWeeklyAlarm(ArrayList<Integer> dayList, int hour,int minute){
+    public static void addNewWeeklyAlarm(ArrayList<Integer> dayList, int hour,int minute, AlarmContainer alarmContainer){
         WeeklyAlarm alarm = new WeeklyAlarm(hour,minute,dayList);
 
-        addNewAlarm(alarm);
+        addNewAlarm(alarm,alarmContainer);
     }
 
     public static void removeAlarm(Alarm alarm){
