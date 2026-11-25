@@ -23,11 +23,8 @@ public class SingleAlarm extends Alarm{
 
     @Override
     public void active(AlarmData alarmData, Context context) {
-        Log.d("TabbyClock_comment", "single alarm active. id: " + alarmData.id);
 
-        Log.d("TabbyClock_comment", "Przed zmianą: " + isEnabled());
         setEnabled(false);
-        Log.d("TabbyClock_comment", "Po zmianie: " + isEnabled());
         IdMenager.removeId(alarmData.id);
         repetitionList.remove(0);
     }

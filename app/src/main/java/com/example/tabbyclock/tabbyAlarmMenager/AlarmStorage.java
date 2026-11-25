@@ -21,6 +21,8 @@ public class AlarmStorage {
     private final String TYPE_KEY = "type";
     private final String REPETITION_LIST_KEY = "repetitionList";
     private final String DAYS_OF_WEEK = "days_of_week";
+    private final String DAYS_GAP_KEY = "days_gap";
+    private final String DAYS_MOD_KEY = "days_mod";
 
     private final Context context;
 
@@ -76,6 +78,11 @@ public class AlarmStorage {
                 if(alarm instanceof WeeklyAlarm){
                     WeeklyAlarm weeklyAlarm = (WeeklyAlarm)alarm;
                     alarmObject.put(DAYS_OF_WEEK,makeIntegerArray(weeklyAlarm.getDayList()));
+                }
+                if(alarm instanceof RegularAlarm){
+                    RegularAlarm regularAlarm = (RegularAlarm)alarm;
+                    alarmObject.put(DAYS_GAP_KEY,regularAlarm.getGap());
+                    alarmObject.put(DAYS_MOD_KEY,regularAlarm.getNetxDate());
                 }
 
                 alarmsArray.put(alarmObject);
@@ -148,7 +155,12 @@ public class AlarmStorage {
 
                     alarms.add(new WeeklyAlarm(repetitionList,hour,minute,enabled,dayList));
                 }
+                else if(type == AlarmList.ALARM_TYPE_REGULAR){
+                    int daysGap = alarmObject.getInt(DAYS_GAP_KEY);
+                    int daysMod = alarmObject.getInt(DAYS_MOD_KEY);
 
+                    alarms.add(new RegularAlarm(repetitionList,hour,minute,enabled,daysGap,daysMod));
+                }
             }
 
         } catch (Exception e) {

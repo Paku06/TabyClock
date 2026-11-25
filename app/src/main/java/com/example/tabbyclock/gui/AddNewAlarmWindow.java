@@ -2,6 +2,7 @@ package com.example.tabbyclock.gui;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
@@ -11,7 +12,10 @@ import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.Spinner;
 import android.widget.Switch;
+import android.widget.TableLayout;
 import android.widget.TextView;
+
+import androidx.lifecycle.ViewTreeLifecycleOwner;
 
 import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.R;
@@ -38,6 +42,8 @@ public class AddNewAlarmWindow {
     private ArrayList<Switch> daysSwiches;
     private MainActivity context;
     private AlarmContainer alarmContainer;
+    private NumberPicker modPicker;
+    private NumberPicker gapPicker;
     private void initHourPicker() {
         hourPicker = view.findViewById(R.id.hourPicker);
         minutePicker = view.findViewById(R.id.minutePicker);
@@ -77,11 +83,21 @@ public class AddNewAlarmWindow {
 
            AlarmList.addNewWeeklyAlarm(days,hour,minute,alarmContainer);
         }
+        else if(repeatingMode == AlarmList.ALARM_TYPE_REGULAR){
+            int shift = modPicker.getValue();
+            int gap = gapPicker.getValue();
+
+            Log.d("TabbyClock_comment","Regular alarm ready to add to alarm list");
+
+            AlarmList.addNewRegularAlarm(hour,minute,gap,shift,alarmContainer);
+        }
 
         dialog.dismiss();
     }
     private void repeatingSingle(LinearLayout layout){
         repeatingMode = AlarmList.ALARM_TYPE_SINGLE;
+
+        layout.setOrientation(LinearLayout.VERTICAL);
 
         TextView text = new TextView(context);
         text.setText(SINGLE_ALARM_MESSAGE);
@@ -90,6 +106,9 @@ public class AddNewAlarmWindow {
     }
     private void repeatingWeekly(LinearLayout layout){
         repeatingMode = AlarmList.ALARM_TYPE_WEEKLY;
+
+        layout.setOrientation(LinearLayout.VERTICAL);
+
         daysSwiches = new ArrayList<>();
 
         for(String day: WEEK_DAYS){
@@ -100,6 +119,49 @@ public class AddNewAlarmWindow {
             daySwich.setText(day);
             layout.addView(daySwich);
         }
+    }
+
+    private void reapitingRegular(LinearLayout layout) {
+        repeatingMode = AlarmList.ALARM_TYPE_REGULAR;
+
+        LinearLayout modLayout = new LinearLayout(context);
+        LinearLayout gapLayout = new LinearLayout(context);
+
+        modLayout.setOrientation(LinearLayout.VERTICAL);
+        gapLayout.setOrientation(LinearLayout.VERTICAL);
+        modLayout.setGravity(Gravity.CENTER);
+        gapLayout.setGravity(Gravity.CENTER);
+        gapLayout.setPadding(50,10,50,10);
+        modLayout.setPadding(50,10,50,10);
+
+        gapPicker = new NumberPicker(context);
+        modPicker = new NumberPicker(context);
+
+        gapPicker.setMinValue(1);
+        gapPicker.setMaxValue(99);
+
+        modPicker.setMaxValue(0);
+        modPicker.setMaxValue(99);
+
+        modPicker.setFormatter(value -> String.format("%02d", value));
+        gapPicker.setFormatter(value -> String.format("%02d", value));
+
+        TextView modText = new TextView(context);
+        TextView gapText = new TextView(context);
+
+        modText.setText("przesunięcie");
+        gapText.setText("dni odstępu");
+
+        modLayout.addView(modText);
+        modLayout.addView(modPicker);
+        gapLayout.addView(gapText);
+        gapLayout.addView(gapPicker);
+
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        layout.setGravity(Gravity.CENTER);
+
+        layout.addView(modLayout);
+        layout.addView(gapLayout);
     }
     private void initRepeatingSpinner(){
         repeatingSpinner = view.findViewById(R.id.alarmRepeatingSpinner);
@@ -136,7 +198,8 @@ public class AddNewAlarmWindow {
                 else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_WEEKLY])) {
                     repeatingWeekly(repeatingOptionsContainer);
                 }
-                else if (selectedMode.equals("Regularnie")) {
+                else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_REGULAR])) {
+                    reapitingRegular(repeatingOptionsContainer);
                 }
                 else if (selectedMode.equals("Nieregularnie")) {
                 }

@@ -7,6 +7,8 @@ import androidx.annotation.NonNull;
 
 import com.example.tabbyclock.gui.AlarmContainer;
 import com.example.tabbyclock.main.MainActivity;
+import com.example.tabbyclock.time.Time;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -50,6 +52,7 @@ public class AlarmList implements Serializable{
     }
 
     public static void setAlarm(Alarm alarm){
+        Log.d("TabbyClock_comment","alarm start set");
         if(alarm.isEnabled()){
             return ;
         }
@@ -57,6 +60,7 @@ public class AlarmList implements Serializable{
         alarm.setEnabled(true);
 
         alarm.addRepetitions();
+        Log.d("TabbyClock_comment","repetition added");
 
         for(AlarmData data: alarm.getRepetitionList()){
             TabbyAlarmMenager.setAlarm(context,data.id,data.timeInMillis);
@@ -95,11 +99,10 @@ public class AlarmList implements Serializable{
         alarmList.add(alarm);
 
         setAlarm(alarm);
+        Log.d("TabbyClock_comment","new alarm setted");
 
-        Log.d("TabbyClock_comment","1111sss");
         alarmContainer.addNewAlarmToContainer(alarm);
-        Log.d("TabbyClock_comment","222");
-
+        Log.d("TabbyClock_comment","new alarm added to alarmContainer");
     }
     public static void addNewSingleAlarm(int hour, int minute, AlarmContainer alarmContainer) {
         SingleAlarm alarm = new SingleAlarm(hour,minute);
@@ -113,6 +116,12 @@ public class AlarmList implements Serializable{
         addNewAlarm(alarm,alarmContainer);
     }
 
+    public static void  addNewRegularAlarm(int hour,int minute,int gap, int shift, AlarmContainer alarmContainer){
+        RegularAlarm alarm = new RegularAlarm(hour,minute,gap, Time.CurrentDay()+shift);
+        Log.d("TabbyClock_comment","regular alarm created");
+
+        addNewAlarm(alarm,alarmContainer);
+    }
     public static void removeAlarm(Alarm alarm){
         unSetAlarm(alarm);
 
@@ -127,7 +136,9 @@ public class AlarmList implements Serializable{
 
 
     static void alarmListchange(){
+        Log.d("TabbyClock_comment","alarms storage started");
         alarmStorage.saveAlarms(alarmList);
+        Log.d("TabbyClock_comment","alarm storage end");
         IdMenager.save(alarmStorage);
     }
 

@@ -34,9 +34,7 @@ public class MainActivity extends AppCompatActivity {
         Updater.init();
         //alarmContainer = findViewById(R.id.alarmContainer);
 
-        Log.d("TabbyClock_comment","xd1");
         alarmContainer = findViewById(R.id.alarmContainer);
-        Log.d("TabbyClock_comment","xd2");
 
 
         initAddAlarmButtons();
@@ -44,8 +42,6 @@ public class MainActivity extends AppCompatActivity {
         for(Alarm alarm: AlarmList.getList()){
             alarmContainer.addNewAlarmToContainer(alarm);
         }
-
-        Log.d("TabbyClock_comment","xd");
 
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
