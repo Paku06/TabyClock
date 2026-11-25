@@ -15,6 +15,7 @@ import java.util.Iterator;
 public class AlarmList implements Serializable{
     public static final int ALARM_TYPE_SINGLE = 0;
     public static final int ALARM_TYPE_WEEKLY = 1;
+    public static final int ALARM_TYPE_REGULAR = 2;
     private static ArrayList<Alarm> alarmList;
     private static AlarmStorage alarmStorage;
     private static Context context;

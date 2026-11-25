@@ -66,6 +66,14 @@ public class Time {
         return calendar;
     }
 
+    static public long getNextAlarmRegular(int hour,int minute, int gap, int mod,int numberOfgaps){
+        Calendar calendar = getCurrentDate(hour,minute);
+        int currentDay = CurrentDayMod(gap);
+
+        calendar.add(Calendar.DAY_OF_YEAR, ((mod-currentDay)+gap)%gap + gap*numberOfgaps);
+
+        return calendar.getTimeInMillis();
+    }
     static public long getNextAlarm(int hour,int minute){
         Calendar calendar = getCurrentDate(hour,minute);
 
@@ -86,5 +94,9 @@ public class Time {
     static public int currentDayOfWeek(){
         Calendar calendar = Calendar.getInstance();
         return (calendar.get(Calendar.DAY_OF_WEEK)+DAY_SHIFT)%DAYS_IN_WEEK;
+    }
+
+    static public int CurrentDayMod(long mod){
+        return (int)((System.currentTimeMillis() / (1000L * 60 * 60 * 24))%mod);
     }
 }
