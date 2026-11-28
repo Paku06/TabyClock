@@ -1,7 +1,6 @@
 package com.example.tabbyclock.tabbyAlarmMenager;
 
 import  android.content.Context;
-import android.util.Log;
 
 import com.example.tabbyclock.time.Time;
 
@@ -18,15 +17,12 @@ public class SingleAlarm extends Alarm{
 
     @Override
     public void addRepetitions() {
-        repetitionList.add(new AlarmData(IdMenager.getNewId(), Time.getNextAlarm(hour,minute)));
+        repetitionList.add(new AlarmData(IdMenager.getNewId(), Time.getNextSingleAlarm(hour,minute)));
     }
 
     @Override
     public void active(AlarmData alarmData, Context context) {
-
         setEnabled(false);
-        IdMenager.removeId(alarmData.id);
-        repetitionList.remove(0);
     }
 
     @Override

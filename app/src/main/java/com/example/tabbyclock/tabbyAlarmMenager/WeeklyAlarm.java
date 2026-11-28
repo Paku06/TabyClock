@@ -31,14 +31,10 @@ public class WeeklyAlarm extends Alarm{
 
     @Override
     public void active(AlarmData alarmData, Context context) {
-        IdMenager.removeId(alarmData.id);
-        repetitionList.remove(alarmData);
-
         int newId = IdMenager.getNewId();
         long timeInMillis = Time.getNextWeeklyAlarm(Time.currentDayOfWeek(),hour,minute);
 
         repetitionList.add(new AlarmData(newId, timeInMillis));
-
         TabbyAlarmMenager.setAlarm(context,newId,timeInMillis);
 
         repetitionList.sort(new comparator());

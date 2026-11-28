@@ -1,7 +1,6 @@
 package com.example.tabbyclock.gui;
 
 import android.app.AlertDialog;
-import android.content.Context;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -12,14 +11,12 @@ import android.widget.LinearLayout;
 import android.widget.NumberPicker;
 import android.widget.Spinner;
 import android.widget.Switch;
-import android.widget.TableLayout;
 import android.widget.TextView;
-
-import androidx.lifecycle.ViewTreeLifecycleOwner;
 
 import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.R;
 import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
+import com.example.tabbyclock.time.Time;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -32,7 +29,6 @@ public class AddNewAlarmWindow {
             "Regularnie",
             "Nieregularnie"
     };
-    final private String[] WEEK_DAYS = {"PON.", "WT.", "ŚR", "CZW", "PT", "SOB.", "NIEDZ."};
     private int repeatingMode;
     private NumberPicker hourPicker;
     private NumberPicker minutePicker;
@@ -44,6 +40,7 @@ public class AddNewAlarmWindow {
     private AlarmContainer alarmContainer;
     private NumberPicker modPicker;
     private NumberPicker gapPicker;
+    private DatesPicker datesPicker;
     private void initHourPicker() {
         hourPicker = view.findViewById(R.id.hourPicker);
         minutePicker = view.findViewById(R.id.minutePicker);
@@ -91,6 +88,11 @@ public class AddNewAlarmWindow {
 
             AlarmList.addNewRegularAlarm(hour,minute,gap,shift,alarmContainer);
         }
+        else if(repeatingMode == AlarmList.ALARM_TYPE_IRREGULAR){
+            ArrayList<Integer> dayList = datesPicker.getDaysList();
+
+            AlarmList.addNewIrregularAlarm(dayList,hour,minute,alarmContainer);
+        }
 
         dialog.dismiss();
     }
@@ -111,7 +113,7 @@ public class AddNewAlarmWindow {
 
         daysSwiches = new ArrayList<>();
 
-        for(String day: WEEK_DAYS){
+        for(String day: Time.WEEK_DAYS_NAMES){
             Switch daySwich = new Switch(context);
 
             daysSwiches.add(daySwich);
@@ -121,7 +123,41 @@ public class AddNewAlarmWindow {
         }
     }
 
-    private void reapitingRegular(LinearLayout layout) {
+    private void repeatingIrregular(LinearLayout layout) {
+        repeatingMode = AlarmList.ALARM_TYPE_IRREGULAR;
+
+        datesPicker = new DatesPicker(context);
+
+        TextView text = new TextView(context);
+        text.setText("nie wybrano dat");
+
+        Button selectDatesButton = new Button(context);
+        selectDatesButton.setText("Wybierz daty");
+
+        selectDatesButton.setOnClickListener(v -> {
+            datesPicker.restartMonthAndYear();
+            datesPicker.show();
+        });
+
+        datesPicker.setOnDismissListener(v -> {
+            if(datesPicker.isEmpty()){
+                text.setText("nie wybrano dat");
+            }
+            else{
+                text.setText("");
+                int ind = 0;
+                for(Integer day:datesPicker){
+                    text.setText(text.getText() + day.toString() + " ");
+                    ind ++;
+                }
+            }
+        });
+
+        layout.addView(text);
+        layout.addView(selectDatesButton);
+    }
+
+    private void repeatingRegular(LinearLayout layout) {
         repeatingMode = AlarmList.ALARM_TYPE_REGULAR;
 
         LinearLayout modLayout = new LinearLayout(context);
@@ -199,9 +235,10 @@ public class AddNewAlarmWindow {
                     repeatingWeekly(repeatingOptionsContainer);
                 }
                 else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_REGULAR])) {
-                    reapitingRegular(repeatingOptionsContainer);
+                    repeatingRegular(repeatingOptionsContainer);
                 }
-                else if (selectedMode.equals("Nieregularnie")) {
+                else if (selectedMode.equals(REAPITING_OPTIONS[AlarmList.ALARM_TYPE_IRREGULAR])) {
+                    repeatingIrregular(repeatingOptionsContainer);
                 }
             }
 

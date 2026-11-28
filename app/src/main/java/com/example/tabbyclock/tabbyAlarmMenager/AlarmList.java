@@ -3,21 +3,18 @@ package com.example.tabbyclock.tabbyAlarmMenager;
 import android.content.Context;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
-
 import com.example.tabbyclock.gui.AlarmContainer;
-import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.time.Time;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 
 
 public class AlarmList implements Serializable{
     public static final int ALARM_TYPE_SINGLE = 0;
     public static final int ALARM_TYPE_WEEKLY = 1;
     public static final int ALARM_TYPE_REGULAR = 2;
+    public static final int ALARM_TYPE_IRREGULAR = 3;
     private static ArrayList<Alarm> alarmList;
     private static AlarmStorage alarmStorage;
     private static Context context;
@@ -41,8 +38,8 @@ public class AlarmList implements Serializable{
                 if (data.id == id) {
                     Log.d("TabbyClock_comment", "active alarm find");
 
+                    alarm.removeRepetition(data);
                     alarm.active(data, context);
-
 
                     alarmListchange();
                     return;
@@ -99,7 +96,7 @@ public class AlarmList implements Serializable{
         alarmList.add(alarm);
 
         setAlarm(alarm);
-        Log.d("TabbyClock_comment","new alarm setted");
+        Log.d("TabbyClock_comment","new alarm set");
 
         alarmContainer.addNewAlarmToContainer(alarm);
         Log.d("TabbyClock_comment","new alarm added to alarmContainer");
@@ -116,8 +113,14 @@ public class AlarmList implements Serializable{
         addNewAlarm(alarm,alarmContainer);
     }
 
+    public static void addNewIrregularAlarm(ArrayList<Integer> dayList, int hour,int minute, AlarmContainer alarmContainer){
+        IrregularAlarm alarm = new IrregularAlarm(hour,minute,dayList);
+
+        addNewAlarm(alarm,alarmContainer);
+    }
+
     public static void  addNewRegularAlarm(int hour,int minute,int gap, int shift, AlarmContainer alarmContainer){
-        RegularAlarm alarm = new RegularAlarm(hour,minute,gap, Time.CurrentDay()+shift);
+        RegularAlarm alarm = new RegularAlarm(hour,minute,gap, Time.getCurrentDay()+shift);
         Log.d("TabbyClock_comment","regular alarm created");
 
         addNewAlarm(alarm,alarmContainer);

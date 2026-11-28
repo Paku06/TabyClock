@@ -57,7 +57,6 @@ public abstract class Alarm implements Serializable{
     }
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-        //AlarmList.alarmListchange();
     }
     public ArrayList<AlarmData> getRepetitionList() {
         return repetitionList;
@@ -82,10 +81,16 @@ public abstract class Alarm implements Serializable{
         repetitionList.clear();
     }
 
+    protected void removeRepetition(AlarmData alarmData){
+        IdMenager.removeId(alarmData.id);
+        repetitionList.remove(alarmData);
+    }
     protected class comparator implements Comparator<AlarmData> {
         @Override
         public int compare(AlarmData data1, AlarmData data2) {
             return Long.compare(data1.timeInMillis,data2.timeInMillis);
         }
     }
+
+
 }

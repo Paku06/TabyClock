@@ -23,6 +23,7 @@ public class AlarmStorage {
     private final String DAYS_OF_WEEK = "days_of_week";
     private final String DAYS_GAP_KEY = "days_gap";
     private final String DAYS_MOD_KEY = "days_mod";
+    private final String DAYS_LIST_KEY = "days_list";
 
     private final Context context;
 
@@ -82,7 +83,11 @@ public class AlarmStorage {
                 if(alarm instanceof RegularAlarm){
                     RegularAlarm regularAlarm = (RegularAlarm)alarm;
                     alarmObject.put(DAYS_GAP_KEY,regularAlarm.getGap());
-                    alarmObject.put(DAYS_MOD_KEY,regularAlarm.getNetxDate());
+                    alarmObject.put(DAYS_MOD_KEY,regularAlarm.getNextDate());
+                }
+                if(alarm instanceof  IrregularAlarm){
+                    IrregularAlarm irregularAlarm = (IrregularAlarm)alarm;
+                    alarmObject.put(DAYS_LIST_KEY,makeIntegerArray(irregularAlarm.getDays()));
                 }
 
                 alarmsArray.put(alarmObject);
@@ -151,15 +156,20 @@ public class AlarmStorage {
                     alarms.add(new SingleAlarm(repetitionList,hour,minute,enabled));
                 }
                 else if(type == AlarmList.ALARM_TYPE_WEEKLY){
-                    ArrayList<Integer> dayList = getIntegerList(alarmObject.getJSONArray(DAYS_OF_WEEK));
+                    ArrayList<Integer> daysOfWeekList = getIntegerList(alarmObject.getJSONArray(DAYS_OF_WEEK));
 
-                    alarms.add(new WeeklyAlarm(repetitionList,hour,minute,enabled,dayList));
+                    alarms.add(new WeeklyAlarm(repetitionList,hour,minute,enabled, daysOfWeekList));
                 }
                 else if(type == AlarmList.ALARM_TYPE_REGULAR){
                     int daysGap = alarmObject.getInt(DAYS_GAP_KEY);
                     int daysMod = alarmObject.getInt(DAYS_MOD_KEY);
 
                     alarms.add(new RegularAlarm(repetitionList,hour,minute,enabled,daysGap,daysMod));
+                }
+                else if(type == AlarmList.ALARM_TYPE_IRREGULAR){
+                    ArrayList<Integer> daysList = getIntegerList(alarmObject.getJSONArray(DAYS_LIST_KEY));
+
+                    alarms.add(new IrregularAlarm(repetitionList,hour,minute,enabled,daysList));
                 }
             }
 
