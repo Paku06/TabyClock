@@ -24,13 +24,43 @@ public class AlarmStorage {
     private final String DAYS_GAP_KEY = "days_gap";
     private final String DAYS_MOD_KEY = "days_mod";
     private final String DAYS_LIST_KEY = "days_list";
+    private final String DAYS_LIST_IRREGULAR_ALARM_GROUP_KEY = "days_list_irregular_alarm_group";
+    private final String IRREGULAR_ALARM_GROUP_LIST_KEY = "irregular alarm group list";
+    private final String IRREGULAR_ALARM_GROUP_NAME_KEY = "irregular alarm group";
 
     private final Context context;
 
     public AlarmStorage(Context context){
         this.context = context;
     }
-    private  JSONArray makeAlarmDataArray(ArrayList<AlarmData> dataList) throws JSONException{
+
+    public void saveIrregularAlarmGroup(ArrayList<IrregularAlarmGroup> groupsList) {
+        SharedPreferences prefs = context.getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+
+        JSONArray groupsArray = new JSONArray();
+
+        try {
+            for (IrregularAlarmGroup group : groupsList) {
+                JSONObject groupObject = new JSONObject();
+
+                groupObject.put(DAYS_LIST_IRREGULAR_ALARM_GROUP_KEY,makeIntegerArray(group.getDaysList()));
+                groupObject.put(IRREGULAR_ALARM_GROUP_NAME_KEY,group.getName());
+
+                groupsArray.put(groupObject);
+            }
+
+            prefs.edit()
+                    .putString(IRREGULAR_ALARM_GROUP_LIST_KEY, groupsArray.toString())
+                    .apply();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    private JSONArray makeAlarmDataArray(ArrayList<AlarmData> dataList) throws JSONException{
         JSONArray dataArray = new JSONArray();
 
         for (AlarmData data : dataList) {
@@ -55,7 +85,7 @@ public class AlarmStorage {
 
         return jsonArray;
     }
-    public  void saveAlarms(ArrayList<Alarm> alarms) {
+    public void saveAlarms(ArrayList<Alarm> alarms) {
 
         SharedPreferences prefs = context.getSharedPreferences(
                 PREFS_NAME,
@@ -127,7 +157,35 @@ public class AlarmStorage {
 
         return dataList;
     }
-    public  ArrayList<Alarm> loadAlarms() {
+
+    public ArrayList<IrregularAlarmGroup> loadIrregularAlarmGroupList(){
+        SharedPreferences prefs = context.getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+        );
+
+        String json = prefs.getString(IRREGULAR_ALARM_GROUP_LIST_KEY, "[]");
+
+        ArrayList<IrregularAlarmGroup> groupsList = new ArrayList<>();
+
+        try {
+            JSONArray groupsArray = new JSONArray(json);
+
+            for (int i = 0; i < groupsArray.length(); i++) {
+                JSONObject groupObject = groupsArray.getJSONObject(i);
+
+                ArrayList<Integer> daysList = getIntegerList(groupObject.getJSONArray(DAYS_LIST_IRREGULAR_ALARM_GROUP_KEY));
+                String name = groupObject.getString(IRREGULAR_ALARM_GROUP_NAME_KEY);
+
+                groupsList.add(new IrregularAlarmGroup(daysList,name));
+            }
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return groupsList;
+    }
+    public ArrayList<Alarm> loadAlarms() {
 
         SharedPreferences prefs = context.getSharedPreferences(
                 PREFS_NAME,

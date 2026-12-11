@@ -38,11 +38,11 @@ public class MainActivity extends AppCompatActivity {
 
 
         initAddAlarmButtons();
+        IrregularAlarmGroupList.init(this);
         AlarmList.init(this);
         for(Alarm alarm: AlarmList.getList()){
             alarmContainer.addNewAlarmToContainer(alarm);
         }
-
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

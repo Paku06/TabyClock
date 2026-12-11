@@ -5,7 +5,9 @@ import java.util.Calendar;
 
 public class Time {
     public static final  String[] WEEK_DAYS_NAMES = {"PON.", "WT.", "ŚR", "CZW", "PT", "SOB.", "NIEDZ."};
+    public static final String[] MONTHS = {"Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Pażdziernik","Listopad","Grudzień"};
     public static final int[] DAYS_IN_MONTHS = {31,29,31,30,31,30,31,31,30,31,30,31};
+    public static final int FEB = 1;
     public static final int DAYS_IN_WEEK = 7;
     public static final int DAYS_IN_YEAR = 366;
     public static final int DAY_SHIFT = 5;
@@ -179,4 +181,12 @@ public class Time {
 
         return (calendar.get(Calendar.DAY_OF_WEEK)+DAY_SHIFT)%DAYS_IN_WEEK;
     }
+
+    static public int getDaysInMonth(int year,int month){
+        if(month == FEB && isLeapYear(year)){
+            return DAYS_IN_MONTHS[FEB] + 1;
+        }
+        return DAYS_IN_MONTHS[month];
+    }
+
 }

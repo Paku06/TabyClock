@@ -6,10 +6,14 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
@@ -19,16 +23,31 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 
-public class DatesPicker extends Dialog implements Iterable<Integer>{
-    public static final int NumberOfRow = 5;
+public class DatesPickerDialog extends Dialog implements Iterable<Integer>{
+    public static final String ACCEPT_TEXT = "zatwierdź";
+    public static final String NEXT_MONTH_TEXT = "następny miesiąc";
+    public static final String PREVIOUS_MONTH_TEXT = "poprzedni miesiąc";
     public static final int cellSize = 150;
     private GridLayout calenderLayout;
+    private TextView monthText;
     private LinearLayout layout;
     private ArrayList<Integer> daysList;
     private int month;
     private int year;
-    public DatesPicker(Context context) {
+    private boolean nameOptions;
+    private EditText editName;
+
+    public DatesPickerDialog(Context context) {
         super(context);
+        nameOptions = false;
+
+        init();
+    }
+
+    public DatesPickerDialog(Context context, boolean nameOptions){
+        super(context);
+        this.nameOptions = nameOptions;
+
         init();
     }
 
@@ -46,6 +65,8 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
     private void refreshCalender(){
         calenderLayout.removeAllViews();
 
+        monthText.setText(Time.MONTHS[month]);
+
         for(int i=0;i<Time.DAYS_IN_WEEK;i++){
             calenderLayout.addView(new DayOfWeekCell(getContext(),i));
         }
@@ -58,12 +79,12 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
             numberOfCells ++;
         }
 
-        for(int i = 0; i < Time.DAYS_IN_MONTHS[month]; i++){
+        for(int i = 0; i < Time.getDaysInMonth(year,month); i++){
             calenderLayout.addView(new DateCell(getContext(),firstDayInMonth + i, i + 1));
             numberOfCells ++;
         }
 
-        while(numberOfCells%Time.DAYS_IN_WEEK!=0){
+        while(numberOfCells != 6*7){
             numberOfCells ++;
             calenderLayout.addView(new Cell(getContext()));
         }
@@ -82,14 +103,18 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
         Button dismissButton = new Button(getContext());
         Button nextMonthButton = new Button(getContext());
         Button previousMonthButton = new Button(getContext());
+        monthText = new TextView(getContext());
 
+        monthText.setTextSize(cellSize/3);
+        monthText.setGravity(Gravity.CENTER_HORIZONTAL);
+        monthText.setPadding(10,10,10,10);
 
-        dismissButton.setText("zaakceptuj");
+        dismissButton.setText(ACCEPT_TEXT);
         dismissButton.setOnClickListener(v -> {
             dismiss();
         });
 
-        nextMonthButton.setText("następny miesiąc");
+        nextMonthButton.setText(NEXT_MONTH_TEXT);
         nextMonthButton.setOnClickListener(v -> {
             month++;
             if(month == 12){
@@ -99,7 +124,7 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
             refreshCalender();
         });
 
-        previousMonthButton.setText("poprzedni miesiąc");
+        previousMonthButton.setText(PREVIOUS_MONTH_TEXT);
         previousMonthButton.setOnClickListener(v -> {
             if (!(month == Time.getCurrentMonth() && year == Time.getCurrentYear())) {
                 month--;
@@ -113,13 +138,37 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
 
         calenderLayout.setColumnCount(Time.DAYS_IN_WEEK);
 
+
         layout.setOrientation(LinearLayout.VERTICAL);
 
+        if(nameOptions) {
+            editName = new EditText(getContext());
+            editName.setText("nowa grupa");
+            layout.addView(editName);
+        }
+
         layout.addView(previousMonthButton);
+        layout.addView(monthText);
         layout.addView(calenderLayout);
         layout.addView(nextMonthButton);
         layout.addView(dismissButton);
     }
+
+    public  void addDays(ArrayList<Integer> daysList){
+        for(Integer i:daysList){
+            boolean contain = false;
+            for(Integer j:this.daysList){
+                if(i.equals(j)){
+                    contain = true;
+                }
+            }
+
+            if(!contain){
+                this.daysList.add(i);
+            }
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -140,6 +189,21 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
         return daysList.isEmpty();
     }
 
+    public String getName(){
+        if(nameOptions){
+            String name = editName.getText().toString();
+
+            if(name.equals("") || name.equals("+")){
+                return new String("nowa grupa");
+            }
+
+            return name;
+        }
+        else{
+            return null;
+        }
+    }
+
     private class Cell extends androidx.appcompat.widget.AppCompatButton{
         public Cell(Context context){
             super(context);
@@ -150,7 +214,7 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
             setGravity(Gravity.CENTER);
 
             GradientDrawable shape = new GradientDrawable();
-            shape.setColor(Color.GRAY);
+            shape.setColor(Color.rgb(200,200,200));
             shape.setCornerRadius(30);
 
             setBackground(shape);
@@ -182,12 +246,24 @@ public class DatesPicker extends Dialog implements Iterable<Integer>{
             setSelected(daysList.contains(day));
             setText(Integer.toString(dayOfMonth));
 
+            if(Time.getCurrentDay() > day){
+                GradientDrawable shape = new GradientDrawable();
+                shape.setCornerRadius(30);
+                shape.setColor(Color.rgb(210,190,190));
+
+                setBackground(shape);
+            }
+
             setOnClickListener(v -> {
                 setSelected(!selected);
             });
         }
 
         public void setSelected(boolean selected){
+            if(Time.getCurrentDay() > day){
+                return;
+            }
+
             GradientDrawable shape = new GradientDrawable();
             shape.setCornerRadius(30);
 

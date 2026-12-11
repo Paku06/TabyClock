@@ -3,6 +3,8 @@ package com.example.tabbyclock.tabbyAlarmMenager;
 import android.content.Context;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+
 import com.example.tabbyclock.gui.AlarmContainer;
 import com.example.tabbyclock.time.Time;
 
@@ -19,7 +21,7 @@ public class AlarmList implements Serializable{
     private static AlarmStorage alarmStorage;
     private static Context context;
 
-    public static void init(Context newContext){
+    public static void init(@NonNull Context newContext){
         context = newContext.getApplicationContext();
 
         Log.d("TabbyClock_comment","alarm list init");
@@ -92,7 +94,7 @@ public class AlarmList implements Serializable{
         MainActivity.addNewAlarmToContainer(alarm);
     }*/
 
-    private static void addNewAlarm(Alarm alarm, AlarmContainer alarmContainer){
+    public static void addNewAlarm(Alarm alarm, AlarmContainer alarmContainer){
         alarmList.add(alarm);
 
         setAlarm(alarm);
@@ -101,7 +103,8 @@ public class AlarmList implements Serializable{
         alarmContainer.addNewAlarmToContainer(alarm);
         Log.d("TabbyClock_comment","new alarm added to alarmContainer");
     }
-    public static void addNewSingleAlarm(int hour, int minute, AlarmContainer alarmContainer) {
+
+    /*public static void addNewSingleAlarm(int hour, int minute, AlarmContainer alarmContainer) {
         SingleAlarm alarm = new SingleAlarm(hour,minute);
 
         addNewAlarm(alarm,alarmContainer);
@@ -124,7 +127,8 @@ public class AlarmList implements Serializable{
         Log.d("TabbyClock_comment","regular alarm created");
 
         addNewAlarm(alarm,alarmContainer);
-    }
+    }*/
+
     public static void removeAlarm(Alarm alarm){
         unSetAlarm(alarm);
 

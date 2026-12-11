@@ -1,14 +1,18 @@
 package com.example.tabbyclock.gui;
 
 import android.app.AlertDialog;
-import android.util.Log;
+import android.app.Dialog;
+import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -16,6 +20,12 @@ import android.widget.TextView;
 import com.example.tabbyclock.main.MainActivity;
 import com.example.tabbyclock.R;
 import com.example.tabbyclock.tabbyAlarmMenager.AlarmList;
+import com.example.tabbyclock.tabbyAlarmMenager.IrregularAlarm;
+import com.example.tabbyclock.tabbyAlarmMenager.IrregularAlarmGroup;
+import com.example.tabbyclock.tabbyAlarmMenager.IrregularAlarmGroupList;
+import com.example.tabbyclock.tabbyAlarmMenager.RegularAlarm;
+import com.example.tabbyclock.tabbyAlarmMenager.SingleAlarm;
+import com.example.tabbyclock.tabbyAlarmMenager.WeeklyAlarm;
 import com.example.tabbyclock.time.Time;
 
 import java.util.ArrayList;
@@ -40,8 +50,8 @@ public class AddNewAlarmWindow {
     private AlarmContainer alarmContainer;
     private NumberPicker modPicker;
     private NumberPicker gapPicker;
-    private DatesPicker datesPicker;
-    private void initHourPicker() {
+    private DatesPickerDialog datesPicker;
+    private void initHourPicker(){
         hourPicker = view.findViewById(R.id.hourPicker);
         minutePicker = view.findViewById(R.id.minutePicker);
 
@@ -62,12 +72,12 @@ public class AddNewAlarmWindow {
         minutePicker.setValue(currentMinute);
     }
 
-    private void onClickAddNewAlarm() {
+    private void onClickAddNewAlarm(){
         int hour = hourPicker.getValue();
         int minute = minutePicker.getValue();
 
-        if(repeatingMode == AlarmList.ALARM_TYPE_SINGLE) {
-            AlarmList.addNewSingleAlarm(hour, minute,alarmContainer);
+        if(repeatingMode == AlarmList.ALARM_TYPE_SINGLE){
+            AlarmList.addNewAlarm(new SingleAlarm(hour, minute),alarmContainer);
         }
         else if(repeatingMode == AlarmList.ALARM_TYPE_WEEKLY){
             ArrayList<Integer> days = new ArrayList<>();
@@ -78,20 +88,22 @@ public class AddNewAlarmWindow {
 
             }
 
-           AlarmList.addNewWeeklyAlarm(days,hour,minute,alarmContainer);
+            if(!days.isEmpty()){
+                AlarmList.addNewAlarm(new WeeklyAlarm(hour, minute, days), alarmContainer);
+            }
         }
         else if(repeatingMode == AlarmList.ALARM_TYPE_REGULAR){
             int shift = modPicker.getValue();
             int gap = gapPicker.getValue();
 
-            Log.d("TabbyClock_comment","Regular alarm ready to add to alarm list");
-
-            AlarmList.addNewRegularAlarm(hour,minute,gap,shift,alarmContainer);
+            AlarmList.addNewAlarm(new RegularAlarm(hour,minute,gap, Time.getCurrentDay()+shift),alarmContainer);
         }
         else if(repeatingMode == AlarmList.ALARM_TYPE_IRREGULAR){
             ArrayList<Integer> dayList = datesPicker.getDaysList();
 
-            AlarmList.addNewIrregularAlarm(dayList,hour,minute,alarmContainer);
+            if(!dayList.isEmpty()){
+                AlarmList.addNewAlarm(new IrregularAlarm(hour, minute, dayList), alarmContainer);
+            }
         }
 
         dialog.dismiss();
@@ -123,37 +135,115 @@ public class AddNewAlarmWindow {
         }
     }
 
+    private void addNewGroupToSelectGroupDialog(IrregularAlarmGroup group,LinearLayout groupsLayout, Dialog dialog){
+        LinearLayout layout = new LinearLayout(context);
+        Button selectGroupButton = new Button(context);
+        ImageButton deleteButton = new ImageButton(context);
+
+        selectGroupButton.setText(group.getName());
+
+        selectGroupButton.setOnClickListener(v -> {
+            datesPicker.addDays(group.getDaysList());
+            dialog.dismiss();
+        });
+
+
+        deleteButton.setImageResource(android.R.drawable.ic_menu_delete);
+        deleteButton.setBackgroundColor(Color.TRANSPARENT);
+
+        layout.addView(selectGroupButton, new LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+        ));
+        layout.addView(deleteButton, new LinearLayout.LayoutParams(
+                200,
+                150
+        ));
+
+        deleteButton.setOnClickListener(v -> {
+            groupsLayout.removeView(layout);
+            IrregularAlarmGroupList.removeGroup(group);
+        });
+
+        groupsLayout.addView(layout);
+    }
+    private void loadGroup(){
+        Dialog dialog = new Dialog(context);
+        LinearLayout dialogLayout = new LinearLayout(context);
+        ScrollView scrollView = new ScrollView(context);
+        LinearLayout groupsLayout = new LinearLayout(context);
+        Button addNewGroupButton = new Button(context);
+
+        groupsLayout.setOrientation(LinearLayout.VERTICAL);
+
+        for(IrregularAlarmGroup group: IrregularAlarmGroupList.getGroupsList()){
+            addNewGroupToSelectGroupDialog(group,groupsLayout,dialog);
+        }
+
+        TextView textView = new TextView(context);
+        textView.setText("WYBIERZ GRUPĘ");
+        textView.setTextSize(30);
+        textView.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        scrollView.addView(groupsLayout);
+
+        addNewGroupButton.setText("+");
+        addNewGroupButton.setBackgroundColor(Color.rgb(0,100,0));
+        addNewGroupButton.setOnClickListener(v3 -> {
+            DatesPickerDialog newGroupsDatesPicker = new DatesPickerDialog(context,true);
+            newGroupsDatesPicker.show();
+
+            newGroupsDatesPicker.setOnDismissListener(v4 -> {
+                if(!newGroupsDatesPicker.isEmpty()){
+                    IrregularAlarmGroup group = new IrregularAlarmGroup(newGroupsDatesPicker.getDaysList(),newGroupsDatesPicker.getName());
+
+                    IrregularAlarmGroupList.addNewGroup(group);
+
+                    addNewGroupToSelectGroupDialog(group,groupsLayout,dialog);
+                }
+            });
+        });
+
+        dialogLayout.setOrientation(LinearLayout.VERTICAL);
+
+        dialogLayout.addView(textView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        dialogLayout.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+        ));
+        dialogLayout.addView(addNewGroupButton, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+
+        dialog.addContentView(dialogLayout,new LinearLayout.LayoutParams(1000,1000));
+
+        dialog.show();
+    }
     private void repeatingIrregular(LinearLayout layout) {
         repeatingMode = AlarmList.ALARM_TYPE_IRREGULAR;
 
-        datesPicker = new DatesPicker(context);
-
-        TextView text = new TextView(context);
-        text.setText("nie wybrano dat");
-
+        datesPicker = new DatesPickerDialog(context);
         Button selectDatesButton = new Button(context);
+        Button loadGroupButton = new Button(context);
+        
         selectDatesButton.setText("Wybierz daty");
-
         selectDatesButton.setOnClickListener(v -> {
             datesPicker.restartMonthAndYear();
             datesPicker.show();
         });
-
-        datesPicker.setOnDismissListener(v -> {
-            if(datesPicker.isEmpty()){
-                text.setText("nie wybrano dat");
-            }
-            else{
-                text.setText("");
-                int ind = 0;
-                for(Integer day:datesPicker){
-                    text.setText(text.getText() + day.toString() + " ");
-                    ind ++;
-                }
-            }
+        
+        loadGroupButton.setText("wybierz grupę");
+        loadGroupButton.setOnClickListener(v1 -> {
+            loadGroup();
         });
 
-        layout.addView(text);
+        layout.addView(loadGroupButton);
         layout.addView(selectDatesButton);
     }
 
